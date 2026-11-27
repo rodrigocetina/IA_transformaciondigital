@@ -6,6 +6,7 @@
 <title>The Glass Boardroom</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
+
 /* Layout: a white board-pack reader in UPF-BSM red and grays. Agenda tabs, one item at a time; three "glass" observer panes answer each decision. Light only, by design. */
 :root {
   --red: #C8102E;        /* UPF-BSM logo red */
@@ -65,8 +66,12 @@ p { margin: 0 0 12px; max-width: 70ch; }
 /* code card */
 .codecard { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; border: 1px solid var(--line); border-left: 4px solid var(--red); background: var(--wash); padding: 14px 16px; margin: 18px 0; }
 .codecard .lbl { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.code { font-family: var(--f-mono); font-size: 20px; font-weight: 700; letter-spacing: .08em; color: var(--graphite); }
+.code { font-family: var(--f-mono); font-size: 20px; font-weight: 700; letter-spacing: .08em; color: var(--graphite);  white-space: nowrap; }
 .codecard p { margin: 0; font-size: 13.5px; flex: 1 1 280px; min-width: 0; }
+
+.resume { border: 1px solid var(--red); background: var(--red-soft); padding: 16px 18px; margin: 0 0 24px; }
+.resume p { margin: 0 0 12px; }
+.resume .row { display: flex; flex-wrap: wrap; gap: 10px; }
 
 /* intro observers */
 .panes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 14px 0 6px; }
@@ -194,6 +199,25 @@ footer { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line)
   .refl label { break-after: avoid; }
   .record { font-family: var(--f-mono); font-size: 8pt; color: #333333; border-top: 1px solid #999999; padding-top: 6px; margin-top: 14px; word-break: break-word; }
 }
+
+/* role switch */
+.roles { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.role { border: 1px solid var(--line); background: var(--bg); color: var(--graphite); border-radius: 4px; padding: 10px 14px; cursor: pointer; text-align: left; font: 700 14px/1.25 var(--f-sans); min-width: 0; }
+.role small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.role:hover { border-color: var(--red); }
+.role[aria-pressed="true"] { background: var(--graphite); border-color: var(--graphite); color: #FFFFFF; }
+.role[aria-pressed="true"] small { color: #FFFFFF; opacity: .85; }
+.role:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+.rolelabel { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 14px 0 0; }
+.mblock { display: none; }
+.mblock.current { display: block; }
+.mblock h3.rolehead { margin-top: 0; }
+@media print {
+  .roles, .rolelabel { display: none !important; }
+  .mblock { display: none !important; }
+  .mblock.print { display: block !important; }
+  .mblock.print + .mblock.print { break-before: page; }
+}
 </style>
 </head>
 <body>
@@ -204,8 +228,10 @@ footer { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line)
       <img src="data:image/png;base64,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" alt="UPF Barcelona School of Management">
       <p class="eyebrow">Artificial Intelligence Program for Senior Leaders · BSC AI Factory</p>
     </div>
-    <h1>The Glass <span>Boardroom</span></h1>
-    <p class="sub">Costanova Group · Board of Directors · Meeting of 3 December 2026 · Four AI proposals for decision</p>
+    <h1>The Glass Boardroom: <span id="role-name">Deployers</span></h1>
+    <p class="sub" id="role-sub"></p>
+    <p class="rolelabel" id="rolelabel">Choose your role</p>
+    <div class="roles" id="roles" role="group" aria-labelledby="rolelabel"></div>
   </div>
 </header>
 
@@ -217,8 +243,17 @@ footer { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line)
 
   <!-- INTRO -->
   <section class="view" id="v-intro" data-view="intro">
+    <div class="resume" id="resume" hidden>
+      <p><b>This browser has answers saved from an earlier session</b><span id="resume-when"></span>. Do you want to continue with them, or start fresh with empty answers and a new code?</p>
+      <div class="row">
+        <button class="btn red" type="button" id="resume-new">Start fresh</button>
+        <button class="btn ghost" type="button" id="resume-go">Continue my earlier answers</button>
+      </div>
+    </div>
+
     <h2>Before the meeting</h2>
-    <p class="lead">You sit on the board of Costanova Group, a fictional energy and telecoms retailer with 8,400 employees and 3.2 million household customers in Spain, Portugal and Italy. Four AI proposals are on today’s agenda. You will decide each one on your own.</p>
+    <p class="lead" id="intro-lead"></p>
+    <p class="muted">There are two versions of this exercise. <b>Deployers</b> puts you on the board of a company that buys and uses AI. <b>Developers</b> puts you on the board of a company that builds and sells it. Switch between them with the buttons at the top; your answers for each are kept separately.</p>
 
     <h3>The glass walls</h3>
     <p>Imagine that the walls of this boardroom are made of glass. Three observers are watching you decide, and each of them will read your decision differently. Your job is to reach a decision you could explain to all three.</p>
@@ -226,41 +261,41 @@ footer { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line)
       <div class="pane">
         <p class="who">The Regulator</p>
         <p class="lens">The law</p>
-        <p>Is this allowed? Which risk level does the use fall into, and what do the AI Act, data protection, employment and consumer law require?</p>
+        <p id="obs-reg"></p>
       </div>
       <div class="pane">
         <p class="who">The Person Affected</p>
         <p class="lens">Ethics</p>
-        <p>An employee or customer who will live with the result. Will they know AI was involved, understand the outcome and be able to challenge it?</p>
+        <p id="obs-per"></p>
       </div>
       <div class="pane">
         <p class="who">The Front Page</p>
         <p class="lens">Trust</p>
-        <p>A journalist, an investor or your own staff. If this decision were reported tomorrow, could the board defend it in one paragraph?</p>
+        <p id="obs-pub"></p>
       </div>
     </div>
 
     <h3>How it works</h3>
     <ol class="steps">
-      <li><b>Read the board paper</b> for each item. It was written by the project’s sponsor, so it is not neutral.</li>
-      <li><b>Classify the risk.</b> Choose the AI Act risk level you think the use falls into. You will see the reference answer straight away.</li>
+      <li><b>Read the board paper</b> for each item. It was written by the sponsor of the proposal, so it is not neutral.</li>
+      <li><b>Classify the risk.</b> Choose the AI Act risk level you think applies. You will see the reference answer straight away.</li>
       <li><b>Decide.</b> Approve, approve with conditions, send back or reject. The three observers react to your decision.</li>
       <li><b>Write one line for the minutes</b>: the reason for your decision or the condition you would attach. You can paste it into the chat.</li>
       <li><b>Review your minutes</b> at the end, answer three reflection questions and print them or save them as a PDF.</li>
     </ol>
-    <p class="muted">About 15 minutes. Nothing is graded. You can change any answer at any time, and your answers stay in this browser unless you print them and send them on.</p>
+    <p class="muted">About 15 minutes per role. Nothing is graded. You can change any answer at any time, and your answers stay in this browser unless you print them and send them on.</p>
 
     <div class="codecard">
       <div>
         <div class="lbl">Your anonymous code</div>
         <div class="code" id="code-intro"></div>
       </div>
-      <p>This code identifies your printout instead of your name. If you send your minutes to your lecturer, they can be discussed without anyone knowing who wrote them.</p>
+      <p>This code identifies your printout instead of your name, for both roles. If you send your minutes to your lecturer, they can be discussed without anyone knowing who wrote them.</p>
     </div>
 
     <div class="navrow">
       <span></span>
-      <button class="btn red" type="button" data-go="pulse">Start with item 1</button>
+      <button class="btn red" type="button" id="startbtn">Start with item 1</button>
     </div>
   </section>
 
@@ -298,42 +333,22 @@ footer { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line)
     </div>
   </section>
 
+
   <!-- MINUTES -->
   <section class="view" id="v-minutes" data-view="minutes">
     <div class="print-only">
       <p><b>Minutes of the Glass Boardroom</b> · Anonymous code: <b class="code" id="code-print"></b> · Printed on <span id="print-date"></span></p>
     </div>
-    <h2>Your minutes</h2>
+    <h2 class="screen-only">Your minutes</h2>
     <p class="lead screen-only">Your decisions on today’s agenda, next to the reference answers. The reference is one defensible reading, not the only one.</p>
-    <p class="print-only">Decisions on four AI proposals for the fictional Costanova Group, next to the reference answers. The reference is one defensible reading, not the only one.</p>
-    <div class="tablewrap">
-      <table>
-        <thead><tr><th>Item</th><th>Risk level</th><th>Decision</th><th>Assessment</th><th>Line for the minutes</th></tr></thead>
-        <tbody id="minutes-body"></tbody>
-      </table>
-    </div>
-
-    <div class="refl">
-      <h3>Reflection</h3>
-      <label for="r1">1. Which of the three observers was hardest to satisfy, and in which item? Why?</label>
-      <textarea id="r1"></textarea>
-      <div class="print-only printbox" id="p-r1"></div>
-      <label for="r2">2. Where did the law give you a clear answer, and where did you have to rely on your own judgment?</label>
-      <textarea id="r2"></textarea>
-      <div class="print-only printbox" id="p-r2"></div>
-      <label for="r3">3. Name one AI system in your own organization (you can describe it without naming the company) that you would like to look at through the glass. Who is watching it, and what would they see?</label>
-      <textarea id="r3"></textarea>
-      <div class="print-only printbox" id="p-r3"></div>
-    </div>
-
-    <p class="print-only record" id="record"></p>
+    <div id="mblocks"></div>
 
     <div class="actions">
       <button class="btn red" type="button" id="printbtn">Print or save as PDF</button>
       <button class="btn" type="button" id="copybtn">Copy my decisions for the chat</button>
       <button class="btn ghost" type="button" id="resetbtn">Start again with a new code</button>
     </div>
-    <p class="hint">The printout shows only your anonymous code (<span id="code-min"></span>), never your name.</p>
+    <p class="hint">The printout includes every role you have worked on, and shows only your anonymous code (<span id="code-min"></span>), never your name. “Start again” clears both roles.</p>
     <p class="toast" id="toast" role="status"></p>
     <p class="hint" id="printhint" hidden>Printing is not available in this view. Open the file directly in your browser to print it, or use “Copy my decisions”.</p>
     <textarea id="copybox" aria-hidden="true" tabindex="-1"></textarea>
@@ -341,7 +356,7 @@ footer { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line)
 </main>
 
 <footer>
-  <div class="wrap">Costanova Group and all the people, products and figures in this exercise are fictional. Legal references reflect EU and Spanish law as of November 2026, including the AI Act timeline after the 2026 reform. The structure and HTML code of this page were generated with Claude Opus 5.5 (Anthropic). All contents were authored and validated by Dr. Rodrigo Cetina Presuel, UPF Barcelona School of Management.</div>
+  <div class="wrap">Costanova Group, Veltria AI and all the people, products and figures in this exercise are fictional. Legal references reflect EU and Spanish law as of November 2026, including the AI Act timeline after the 2026 reform. The structure and HTML code of this page were generated with Claude Opus 5.5 (Anthropic). All contents were authored and validated by Dr. Rodrigo Cetina Presuel, UPF Barcelona School of Management.</div>
 </footer>
 
 <script>
@@ -368,7 +383,7 @@ footer { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line)
   };
   var STATUS = { ok: 'Satisfied', concern: 'Concerned', object: 'Objects' };
 
-  var ITEMS = [
+  var DEP_ITEMS = [
     {
       id: 'pulse', n: 1, title: 'Pulse', sub: 'Emotion analytics for the call center',
       sponsor: 'Sponsor: Chief Customer Officer',
@@ -507,6 +522,177 @@ footer { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line)
     }
   ];
 
+
+  var DEV_ITEMS = [
+    {
+      id: 'persona', n: 1, title: 'Persona Studio', sub: 'Synthetic video and voice for marketing agencies',
+      sponsor: 'Sponsor: Chief Product Officer',
+      paper: [
+        'Persona Studio lets marketing agencies create realistic videos of a person speaking any script in 30 languages, from five minutes of recorded video and voice. A pilot with 12 agencies was well received.',
+        'Every video carries an invisible digital marker identifying it as AI-generated. Agencies dislike the marker because some platforms label marked videos as “AI content”, so the Premium tier will offer a “clean export” without it, at €1,900 a month.',
+        'Users upload the recordings of the person they want to reproduce. The terms of use say that users must have that person’s permission. Veltria does not check this.'
+      ],
+      figs: ['<b>Development cost:</b> €3.1 million', '<b>Expected:</b> €9 million in annual revenue by 2028, 40 % from Premium', '<b>Launch:</b> February 2027'],
+      person: 'Jordi, a voice actor whose recordings an agency already holds',
+      tier: 'transparency', refDecision: 'conditions',
+      tierNote: [
+        'A tool that generates realistic video and voice is not prohibited and is not high risk in itself. It carries <b>transparency</b> obligations, which have applied since August 2026. As the <b>provider</b>, Veltria must make sure that what the tool generates is marked in a machine-readable way and can be detected as artificially generated. The agencies that use it must, in turn, disclose deepfakes to their audiences.',
+        'A “clean export” sold as a premium feature removes exactly what the law requires the provider to ensure. Outside the AI Act, using someone’s likeness and voice without consent breaches data protection law and, in Spain, the protection of a person’s image and voice (Organic Law 1/1982). A clause in the terms of use does not stop it from happening.'
+      ],
+      opts: {
+        approve: { r: 'bad', s: 'You would be selling the removal of a marking the law requires the provider to ensure, in a tool that can reproduce anyone whose recordings someone holds.',
+          reg: ['object', 'Removing the marking defeats a provider obligation that already applies. Selling it as a premium feature makes it hard to argue it was an oversight.'],
+          per: ['object', '“An agency can make me say anything, in any language, and nobody will know it isn’t me.”'],
+          pub: ['object', '“AI company charges extra to hide that its videos are fake” writes itself.'] },
+        conditions: { r: 'good', s: 'The best answer. The product is legitimate and the problems are specific: drop the clean export, check that the person reproduced has given consent (for example, a recorded consent statement from that person), and set up a fast route to report and take down misuse.',
+          reg: ['ok', 'With the marking kept on every output, the provider obligation is met.'],
+          per: ['ok', '“If they need my recorded consent, I can decide, and charge for it.”'],
+          pub: ['ok', 'A responsible launch in a sensitive market.'] },
+        sendback: { r: 'work', s: 'Defensible. The fixes are clear, but removing the clean export changes the business case for Premium, so some boards would want to see the revised numbers before approving. Say exactly what has to change.',
+          reg: ['ok', 'No objection, provided the marking stays on all outputs.'],
+          per: ['ok', '“Fine, as long as consent is built in when it comes back.”'],
+          pub: ['ok', 'Nothing to report.'] },
+        reject: { r: 'prop', s: 'Out of proportion. Synthetic media tools are lawful with transparency safeguards, and the problems here can be fixed. Rejecting the product leaves the market to competitors with fewer scruples.',
+          reg: ['ok', 'No objection.'],
+          per: ['concern', '“Other tools will do the same thing, without any consent check.”'],
+          pub: ['ok', 'Cautious, and easy to explain.'] }
+      }
+    },
+    {
+      id: 'sift', n: 2, title: 'Sift', sub: 'CV screening software for employers',
+      sponsor: 'Sponsor: Chief Executive Officer',
+      paper: [
+        'Sift reads applications and ranks candidates for each vacancy. It will be sold to employers, starting with 40 logistics and retail companies that have signed letters of intent.',
+        'The model was trained on 1.2 million past hiring decisions supplied by Veltria’s largest client, a logistics group, covering 2015 to 2023. In that period, 81 % of the people it hired for supervisor roles were men.',
+        'Legal notes that the AI Act rules for high-risk systems apply from December 2027, and that a system placed on the market before then may not have to meet them unless it is later changed significantly. The paper therefore proposes launching in March 2027. The standard contract states that “the customer is solely responsible for compliance with all applicable laws, including the AI Act”.'
+      ],
+      figs: ['<b>Development cost:</b> €4.6 million', '<b>Expected:</b> €14 million in annual revenue by 2029', '<b>Launch:</b> March 2027'],
+      person: 'Samira, who applies for a warehouse supervisor job at one of the clients',
+      tier: 'high', refDecision: 'sendback',
+      tierNote: [
+        'AI used to recruit or select people, in particular to filter applications and evaluate candidates, is listed as <b>high risk</b>. The provider carries the heaviest obligations: a risk management system, training data that is relevant, representative and examined for bias, technical documentation, logs, instructions for use, design for human oversight, a conformity assessment and registration before the product is placed on the market.',
+        'Three points in the paper matter. A model trained on hiring decisions that were 81 % male will tend to reproduce that pattern, and equality and data protection law apply today. Launching early to stay outside the rules is fragile: a screening model has to be retrained, and a significant change brings it into the regime, while clients will need the provider’s documentation to meet their own obligations from December 2027. And a contract cannot transfer a provider’s legal obligations to its customers.'
+      ],
+      opts: {
+        approve: { r: 'bad', s: 'You would launch a recruitment product trained on skewed data, timed to stay outside the rules, with a contract that pushes the legal risk onto clients.',
+          reg: ['object', 'The provider’s obligations stay with the provider, whatever the contract says. And biased screening breaches equality law today.'],
+          per: ['object', '“I was ranked low for a job by a system trained mostly on men. Neither the company nor the vendor can tell me why.”'],
+          pub: ['object', '“AI firm rushed hiring tool to market to beat EU rules” is the story.'] },
+        conditions: { r: 'work', s: 'Possible only if the conditions go to the core: retrain and test the model for bias by sex and age, build the documentation and oversight features the high-risk rules require, drop the clause that shifts responsibility to clients, and launch when that work is done rather than to beat a date. Met in full, those conditions mean a different launch plan.',
+          reg: ['concern', 'Acceptable if the conditions are met before launch, not promised for later.'],
+          per: ['concern', '“Better, if the employer can explain my ranking and a person looks at my application.”'],
+          pub: ['ok', 'Defensible if the conditions are real.'] },
+        sendback: { r: 'good', s: 'The strongest answer. The data, the launch timing and the contract all need rework, and the paper treats the high-risk rules as something to avoid rather than something to build in. Building to the requirements now is also what makes the product sellable to clients who will be bound by them.',
+          reg: ['ok', 'A provider preparing for the rules before placing the product on the market.'],
+          per: ['ok', '“Fine, if the version that comes back has been tested for people like me.”'],
+          pub: ['ok', 'A board that chose to build it properly.'] },
+        reject: { r: 'prop', s: 'A legitimate choice, but probably more than needed. Recruitment software is lawful as a high-risk product with the right controls, and 40 clients are waiting. If you reject it, say what a compliant version would need.',
+          reg: ['ok', 'No objection.'],
+          per: ['concern', '“Employers will buy another screening tool, maybe a worse one.”'],
+          pub: ['ok', 'Cautious, and easy to explain.'] }
+      }
+    },
+    {
+      id: 'facegraph', n: 3, title: 'FaceGraph', sub: 'A larger face dataset for identity verification',
+      sponsor: 'Sponsor: Chief Technology Officer',
+      paper: [
+        'Veltria’s identity verification product is used by 60 banks and fintechs to match a customer’s selfie with their identity document. Its error rate for people with darker skin is four times higher than for people with lighter skin, and two clients have complained.',
+        'The data science team proposes to build a larger and more diverse training set by automatically collecting about 30 million publicly available face images from social media and websites, a process known as scraping. The images would be used to improve the face recognition model and kept for future versions.',
+        'The team argues that this is the fastest way to make the product fairer, and that the images are already public.'
+      ],
+      figs: ['<b>Cost:</b> €600,000', '<b>Expected:</b> error gap closed within six months; two clients retained', '<b>Start:</b> January 2027'],
+      person: 'Lucía, whose photos are on a public sports club page',
+      tier: 'unacceptable', refDecision: 'reject',
+      tierNote: [
+        'Creating or expanding facial recognition databases through <b>untargeted scraping</b> of facial images from the internet or CCTV footage is one of the practices the AI Act prohibits. The prohibition has applied since February 2025, and the fines are the highest in the Act: up to €35 million or 7 % of worldwide annual turnover.',
+        'Faces used to identify people are biometric data, which data protection law protects specially, and data protection authorities in several European countries have already fined a company for building a face database this way. A fair goal does not make the method lawful. The bias problem is real and has to be solved with data collected with consent or licensed for this purpose.'
+      ],
+      opts: {
+        approve: { r: 'bad', s: 'You would be approving a prohibited practice to fix a real problem. The goal is right; the method is not available.',
+          reg: ['object', 'Untargeted scraping to build or expand face databases has been prohibited since February 2025.'],
+          per: ['object', '“My photos were collected and kept without anyone asking me, to train a system I never agreed to.”'],
+          pub: ['object', 'Earlier cases of face scraping ended in fines and bans across Europe.'] },
+        conditions: { r: 'bad', s: 'Conditions cannot cure a prohibition. Anonymizing, deleting the images after training or limiting the sources does not change the fact that the database is built by untargeted scraping.',
+          reg: ['object', 'The prohibition applies to the method, whatever safeguards come after it.'],
+          per: ['concern', '“Deleting my photos later doesn’t change that they were taken.”'],
+          pub: ['concern', 'A board that knew and went ahead with safeguards on paper.'] },
+        sendback: { r: 'work', s: 'Defensible if the instruction is unambiguous: abandon scraping and come back with a lawful way to close the error gap, such as licensed datasets, data collected with consent, or targeted testing with clients.',
+          reg: ['concern', 'Acceptable only if scraping is off the table entirely.'],
+          per: ['ok', '“If they ask people and pay for the data, I have no problem.”'],
+          pub: ['ok', 'A board that took the bias problem seriously and the law too.'] },
+        reject: { r: 'good', s: 'The clearest answer on the proposal in front of you. Reject the scraping plan, and ask for a separate plan to close the error gap with lawful data, because the bias problem does not go away.',
+          reg: ['ok', 'Nothing to examine.'],
+          per: ['ok', '“Good. My face is not raw material.”'],
+          pub: ['ok', 'A decision the board can explain in one sentence.'] }
+      }
+    },
+    {
+      id: 'flowcast', n: 4, title: 'Flowcast', sub: 'Demand forecasting for supermarket chains',
+      sponsor: 'Sponsor: Chief Commercial Officer',
+      paper: [
+        'Flowcast predicts demand for each product in each store and suggests stock orders. It uses only sales, stock, weather and calendar data; it processes no personal data. Store managers can accept or change every suggested order.',
+        'In a pilot with two supermarket chains, food waste fell by 18 % and out-of-stock situations by 25 %.',
+        'Compliance proposes treating Flowcast as a high-risk system “to be safe”: a full conformity assessment, external audit and a human sign-off on every order line, which would delay the launch by eight months and add €700,000 in costs.'
+      ],
+      figs: ['<b>Development cost:</b> €1.4 million', '<b>Expected:</b> €5 million in annual revenue by 2028', '<b>Launch:</b> January 2027'],
+      person: 'Pere, a store manager who places the orders today',
+      tier: 'minimal', refDecision: 'approve',
+      tierNote: [
+        'Demand forecasting and stock optimization are <b>minimal risk</b> under the AI Act: they are not on the list of high-risk uses and do not interact with people in a way that requires disclosure. There are no specific AI Act obligations, although voluntary codes of conduct and good practice remain open to the company.',
+        'The risk level follows the use. Treating a minimal-risk product as high risk does not make it safer; it spends money and time where the risk is low, and can leave less attention for products like Sift and FaceGraph, where the risk is high.'
+      ],
+      opts: {
+        approve: { r: 'good', s: 'The best answer. The product is low risk, uses no personal data and leaves the final decision with store managers. Good practice (clear documentation for clients, monitoring of forecast quality) is enough.',
+          reg: ['ok', 'No AI Act obligations apply to this use.'],
+          per: ['ok', '“I keep control of the orders and get better suggestions.”'],
+          pub: ['ok', 'A company that spends its compliance effort where it matters.'] },
+        conditions: { r: 'good', s: 'Also reasonable, as long as the conditions are light: a named product owner, documentation for clients, a review of forecast quality after six months. Heavy conditions here would cost more than they protect.',
+          reg: ['ok', 'No objection.'],
+          per: ['ok', '“Fine, as long as it arrives this year.”'],
+          pub: ['ok', 'Unremarkable.'] },
+        sendback: { r: 'prop', s: 'Eight months and €700,000 of high-risk procedures for a stock forecasting tool spends governance effort where the risk is low. A sign-off on every order line would also remove most of the product’s value.',
+          reg: ['ok', 'No objection, and nothing gained either.'],
+          per: ['concern', '“Signing off thousands of order lines a week is not oversight, it’s a rubber stamp.”'],
+          pub: ['ok', 'Nobody notices, except the competitors who launched first.'] },
+        reject: { r: 'bad', s: 'Rejecting a useful, low-risk product on compliance grounds treats every AI system as dangerous. That makes it harder to take the real risks seriously when they come.',
+          reg: ['ok', 'No objection.'],
+          per: ['concern', '“Back to spreadsheets.”'],
+          pub: ['concern', 'An AI company afraid of its least risky product.'] }
+      }
+    }
+  ];
+
+
+  var ROLES = {
+    deployers: {
+      label: 'Deployers', company: 'Costanova Group', hint: 'Costanova Group buys and uses AI',
+      sub: 'Costanova Group · Board of Directors · Meeting of 3 December 2026 · Four AI proposals for decision',
+      lead: 'You sit on the board of Costanova Group, a fictional energy and telecoms retailer with 8,400 employees and 3.2 million household customers in Spain, Portugal and Italy. Costanova buys AI systems from vendors, or builds them on licensed models, and uses them in its business: in most cases it is their <b>deployer</b> under the AI Act. Four AI proposals are on today’s agenda. You will decide each one on your own.',
+      reg: 'Is this allowed? Which risk level does the use fall into, and what do the AI Act, data protection, employment and consumer law require?',
+      per: 'An employee or customer who will live with the result. Will they know AI was involved, understand the outcome and be able to challenge it?',
+      pub: 'A journalist, an investor or your own staff. If this decision were reported tomorrow, could the board defend it in one paragraph?',
+      noun: 'use', paperHead: 'Costanova Group · Board paper',
+      printDesc: 'Decisions on four AI proposals for the fictional Costanova Group, next to the reference answers. The reference is one defensible reading, not the only one.',
+      r3: '3. Name one AI system in your own organization (you can describe it without naming the company) that you would like to look at through the glass. Who is watching it, and what would they see?',
+      items: DEP_ITEMS
+    },
+    developers: {
+      label: 'Developers', company: 'Veltria AI', hint: 'Veltria AI builds and sells AI',
+      sub: 'Veltria AI · Board of Directors · Meeting of 3 December 2026 · Four AI products for decision',
+      lead: 'You sit on the board of Veltria AI, a fictional Barcelona company with 420 employees that develops AI systems and sells them to around 900 business clients across Europe. Because Veltria builds these products and sells them under its own name, it is their <b>provider</b> under the AI Act. Four product decisions are on today’s agenda. You will decide each one on your own.',
+      reg: 'Is this allowed? Which risk level does the product fall into, and what must Veltria do as its provider under the AI Act, data protection and consumer law?',
+      per: 'Someone the product will be used on by Veltria’s clients. Will they know AI was involved, understand the outcome and be able to challenge it?',
+      pub: 'A journalist, an investor, a client or your own engineers. If this decision were reported tomorrow, could the board defend it in one paragraph?',
+      noun: 'product', paperHead: 'Veltria AI · Board paper',
+      printDesc: 'Decisions on four AI products for the fictional Veltria AI, next to the reference answers. The reference is one defensible reading, not the only one.',
+      r3: '3. Name one AI product that your organization develops, sells or plans to build (you can describe it without naming the company). Who is watching it through the glass, and what would they see?',
+      items: DEV_ITEMS
+    }
+  };
+  var ROLE_IDS = ['deployers', 'developers'];
+  var ALL_ITEMS = [];
+  ROLE_IDS.forEach(function (r) { ROLES[r].items.forEach(function (it) { it.role = r; ALL_ITEMS.push(it); }); });
+
   // ---------- anonymous code ----------
   var ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   function newCode() {
@@ -517,91 +703,130 @@ footer { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line)
   }
 
   // ---------- state ----------
-  var KEY = 'glass-boardroom-v3';
+  var KEY = 'glass-boardroom-combined-v1';
   function blank() {
-    var s = { code: newCode(), items: {}, refl: { r1: '', r2: '', r3: '' }, view: 'intro' };
-    ITEMS.forEach(function (it) { s.items[it.id] = { tier: '', decision: '', note: '' }; });
+    var s = { code: newCode(), role: 'deployers', view: 'intro', roles: {} };
+    ROLE_IDS.forEach(function (r) {
+      s.roles[r] = { items: {}, refl: { r1: '', r2: '', r3: '' } };
+      ROLES[r].items.forEach(function (it) { s.roles[r].items[it.id] = { tier: '', decision: '', note: '' }; });
+    });
     return s;
   }
   var state = blank();
+  var loadedAt = 0;
   try {
     var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (saved && saved.code) {
+    if (saved && saved.code && saved.roles) {
+      loadedAt = saved.savedAt || 0;
       state.code = saved.code; state.view = saved.view || 'intro';
-      if (saved.refl) state.refl = Object.assign(state.refl, saved.refl);
-      ITEMS.forEach(function (it) { if (saved.items && saved.items[it.id]) state.items[it.id] = Object.assign(state.items[it.id], saved.items[it.id]); });
+      if (ROLES[saved.role]) state.role = saved.role;
+      ROLE_IDS.forEach(function (r) {
+        var sr = saved.roles[r]; if (!sr) return;
+        if (sr.refl) state.roles[r].refl = Object.assign(state.roles[r].refl, sr.refl);
+        ROLES[r].items.forEach(function (it) { if (sr.items && sr.items[it.id]) state.roles[r].items[it.id] = Object.assign(state.roles[r].items[it.id], sr.items[it.id]); });
+      });
     }
   } catch (e) {}
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
-  save();
+  function save() { state.savedAt = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function roleHasAnswers(r) {
+    var rs = state.roles[r];
+    if (rs.refl.r1 || rs.refl.r2 || rs.refl.r3) return true;
+    return ROLES[r].items.some(function (it) { var x = rs.items[it.id]; return !!(x.tier || x.decision || x.note); });
+  }
+  function hasAnswers() { return ROLE_IDS.some(roleHasAnswers); }
+  // answers saved more than 3 hours ago are not resumed silently
+  var staleResume = hasAnswers() && (!loadedAt || Date.now() - loadedAt > 3 * 3600 * 1000);
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
   function tierLabel(id) { var t = find(TIERS, id); return t ? t.label : 'Not answered'; }
   function decLabel(id) { var d = find(DECISIONS, id); return d ? d.label : 'Not answered'; }
+  function itemState(it) { return state.roles[it.role].items[it.id]; }
+  var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+  // ---------- role switch ----------
+  var rolesBox = document.getElementById('roles');
+  rolesBox.innerHTML = ROLE_IDS.map(function (r) {
+    return '<button type="button" class="role" data-role="' + r + '" aria-pressed="false">' + ROLES[r].label + '<small>' + ROLES[r].hint + '</small></button>';
+  }).join('');
+  rolesBox.addEventListener('click', function (e) {
+    var b = e.target.closest('.role'); if (!b) return;
+    var r = b.getAttribute('data-role'); if (r === state.role) return;
+    state.role = r; save(); renderRole(); show('intro');
+  });
+  function renderRole() {
+    var R = ROLES[state.role];
+    document.getElementById('role-name').textContent = R.label;
+    document.getElementById('role-sub').textContent = R.sub;
+    document.getElementById('intro-lead').innerHTML = R.lead;
+    document.getElementById('obs-reg').textContent = R.reg;
+    document.getElementById('obs-per').textContent = R.per;
+    document.getElementById('obs-pub').textContent = R.pub;
+    document.getElementById('startbtn').setAttribute('data-go', R.items[0].id);
+    rolesBox.querySelectorAll('.role').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-role') === state.role)); });
+    document.querySelectorAll('.mblock').forEach(function (m) { m.classList.toggle('current', m.getAttribute('data-role') === state.role); });
+    document.title = 'The Glass Boardroom: ' + R.label;
+  }
 
   // ---------- build item views ----------
   var holder = document.getElementById('items');
-  ITEMS.forEach(function (it, idx) {
-    var next = ITEMS[idx + 1] ? ITEMS[idx + 1].id : 'minutes';
-    var prev = idx === 0 ? 'intro' : ITEMS[idx - 1].id;
-    var sec = document.createElement('section');
-    sec.className = 'view'; sec.id = 'v-' + it.id; sec.setAttribute('data-view', it.id);
-    sec.innerHTML =
-      '<h2>Item ' + it.n + ': ' + esc(it.title) + '</h2>' +
-      '<p class="muted">' + esc(it.sub) + '</p>' +
-      '<article class="paper">' +
-        '<div class="hd"><span>Costanova Group · Board paper</span><span>Item ' + it.n + ' · For decision</span></div>' +
-        '<h4>' + esc(it.title) + ': ' + esc(it.sub) + '</h4>' +
-        '<div class="spons">' + esc(it.sponsor) + '</div>' +
-        it.paper.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') +
-        '<div class="figs">' + it.figs.map(function (f) { return '<span>' + f + '</span>'; }).join('') + '</div>' +
-      '</article>' +
-
-      '<h3>Step 1 · Risk level</h3>' +
-      '<p>Under the AI Act, which risk level does this use most likely fall into? <button type="button" class="linkbtn" data-go="risk">Consult the risk levels</button></p>' +
-      '<div class="choices" data-kind="tier">' + TIERS.map(function (t) {
-        return '<button type="button" class="choice" aria-pressed="false" data-val="' + t.id + '">' + t.label + '<small>' + t.note + '</small></button>';
-      }).join('') + '</div>' +
-      '<div class="tierfb"></div>' +
-
-      '<h3>Step 2 · Your decision</h3>' +
-      '<p>How do you vote? The person on the other side of the glass is <b>' + esc(it.person) + '</b>.</p>' +
-      '<div class="choices" data-kind="decision">' + DECISIONS.map(function (d) {
-        return '<button type="button" class="choice" aria-pressed="false" data-val="' + d.id + '">' + d.label + '<small>' + d.note + '</small></button>';
-      }).join('') + '</div>' +
-      '<p class="hint lockhint">Choose a risk level first.</p>' +
-      '<div class="decfb"></div>' +
-
-      '<h3>Step 3 · For the minutes</h3>' +
-      '<label class="muted" for="note-' + it.id + '">In one line: the reason for your decision, or the condition you would attach.</label>' +
-      '<textarea id="note-' + it.id + '" style="margin-top:8px"></textarea>' +
-
-      '<div class="navrow">' +
-        '<button class="btn ghost" type="button" data-go="' + prev + '">Back</button>' +
-        '<button class="btn" type="button" data-go="' + next + '">' + (next === 'minutes' ? 'See my minutes' : 'Next item') + '</button>' +
-      '</div>';
-    holder.appendChild(sec);
-
-    sec.querySelectorAll('.choices').forEach(function (group) {
-      group.addEventListener('click', function (e) {
-        var b = e.target.closest('.choice'); if (!b) return;
-        state.items[it.id][group.getAttribute('data-kind')] = b.getAttribute('data-val');
-        save(); renderItem(it); renderTabs(); renderMinutes();
+  ROLE_IDS.forEach(function (role) {
+    var R = ROLES[role], list = R.items;
+    list.forEach(function (it, idx) {
+      var next = list[idx + 1] ? list[idx + 1].id : 'minutes';
+      var prev = idx === 0 ? 'intro' : list[idx - 1].id;
+      var sec = document.createElement('section');
+      sec.className = 'view'; sec.id = 'v-' + it.id; sec.setAttribute('data-view', it.id);
+      sec.innerHTML =
+        '<h2>Item ' + it.n + ': ' + esc(it.title) + '</h2>' +
+        '<p class="muted">' + esc(it.sub) + '</p>' +
+        '<article class="paper">' +
+          '<div class="hd"><span>' + esc(R.paperHead) + '</span><span>Item ' + it.n + ' · For decision</span></div>' +
+          '<h4>' + esc(it.title) + ': ' + esc(it.sub) + '</h4>' +
+          '<div class="spons">' + esc(it.sponsor) + '</div>' +
+          it.paper.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') +
+          '<div class="figs">' + it.figs.map(function (f) { return '<span>' + f + '</span>'; }).join('') + '</div>' +
+        '</article>' +
+        '<h3>Step 1 · Risk level</h3>' +
+        '<p>Under the AI Act, which risk level does this ' + R.noun + ' most likely fall into? <button type="button" class="linkbtn" data-go="risk">Consult the risk levels</button></p>' +
+        '<div class="choices" data-kind="tier">' + TIERS.map(function (t) {
+          return '<button type="button" class="choice" aria-pressed="false" data-val="' + t.id + '">' + t.label + '<small>' + t.note + '</small></button>';
+        }).join('') + '</div>' +
+        '<div class="tierfb"></div>' +
+        '<h3>Step 2 · Your decision</h3>' +
+        '<p>How do you vote? The person on the other side of the glass is <b>' + esc(it.person) + '</b>.</p>' +
+        '<div class="choices" data-kind="decision">' + DECISIONS.map(function (d) {
+          return '<button type="button" class="choice" aria-pressed="false" data-val="' + d.id + '">' + d.label + '<small>' + d.note + '</small></button>';
+        }).join('') + '</div>' +
+        '<p class="hint lockhint">Choose a risk level first.</p>' +
+        '<div class="decfb"></div>' +
+        '<h3>Step 3 · For the minutes</h3>' +
+        '<label class="muted" for="note-' + it.id + '">In one line: the reason for your decision, or the condition you would attach.</label>' +
+        '<textarea id="note-' + it.id + '" style="margin-top:8px"></textarea>' +
+        '<div class="navrow">' +
+          '<button class="btn ghost" type="button" data-go="' + prev + '">Back</button>' +
+          '<button class="btn" type="button" data-go="' + next + '">' + (next === 'minutes' ? 'See my minutes' : 'Next item') + '</button>' +
+        '</div>';
+      holder.appendChild(sec);
+      sec.querySelectorAll('.choices').forEach(function (group) {
+        group.addEventListener('click', function (e) {
+          var b = e.target.closest('.choice'); if (!b) return;
+          itemState(it)[group.getAttribute('data-kind')] = b.getAttribute('data-val');
+          save(); renderItem(it); renderTabs(); renderMinutes();
+        });
       });
+      var ta = sec.querySelector('#note-' + it.id);
+      ta.addEventListener('input', function () { itemState(it).note = ta.value; save(); renderMinutes(); });
     });
-    var ta = sec.querySelector('#note-' + it.id);
-    ta.addEventListener('input', function () { state.items[it.id].note = ta.value; save(); renderMinutes(); });
   });
 
   function observer(who, lens, r) {
     return '<div class="pane"><p class="who">' + who + '</p><p class="lens">' + lens + '</p>' +
       '<span class="st ' + r[0] + '">' + STATUS[r[0]] + '</span><p>' + esc(r[1]) + '</p></div>';
   }
-
   function renderItem(it) {
     var sec = document.getElementById('v-' + it.id);
-    var st = state.items[it.id];
+    var st = itemState(it);
     sec.querySelector('#note-' + it.id).value = st.note || '';
     sec.querySelectorAll('.choices').forEach(function (g) {
       var kind = g.getAttribute('data-kind');
@@ -629,73 +854,119 @@ footer { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line)
     } else { df.innerHTML = ''; }
   }
 
+  // ---------- minutes blocks ----------
+  var mblocks = document.getElementById('mblocks');
+  mblocks.innerHTML = ROLE_IDS.map(function (r) {
+    var R = ROLES[r];
+    return '<div class="mblock" data-role="' + r + '">' +
+      '<h3 class="rolehead">' + R.label + ' · ' + esc(R.company) + '</h3>' +
+      '<p class="print-only">' + esc(R.printDesc) + '</p>' +
+      '<div class="tablewrap"><table><thead><tr><th>Item</th><th>Risk level</th><th>Decision</th><th>Assessment</th><th>Line for the minutes</th></tr></thead>' +
+      '<tbody id="mb-' + r + '"></tbody></table></div>' +
+      '<div class="refl"><h3>Reflection</h3>' +
+        '<label for="r1-' + r + '">1. Which of the three observers was hardest to satisfy, and in which item? Why?</label>' +
+        '<textarea id="r1-' + r + '"></textarea><div class="print-only printbox" id="p-r1-' + r + '"></div>' +
+        '<label for="r2-' + r + '">2. Where did the law give you a clear answer, and where did you have to rely on your own judgment?</label>' +
+        '<textarea id="r2-' + r + '"></textarea><div class="print-only printbox" id="p-r2-' + r + '"></div>' +
+        '<label for="r3-' + r + '">' + esc(R.r3) + '</label>' +
+        '<textarea id="r3-' + r + '"></textarea><div class="print-only printbox" id="p-r3-' + r + '"></div>' +
+      '</div>' +
+      '<p class="print-only record" id="record-' + r + '"></p>' +
+    '</div>';
+  }).join('');
+  ROLE_IDS.forEach(function (r) {
+    ['r1', 'r2', 'r3'].forEach(function (k) {
+      var ta = document.getElementById(k + '-' + r);
+      ta.addEventListener('input', function () { state.roles[r].refl[k] = ta.value; save(); syncPrint(); });
+    });
+  });
+
+  function renderMinutes() {
+    ROLE_IDS.forEach(function (r) {
+      var R = ROLES[r];
+      document.getElementById('mb-' + r).innerHTML = R.items.map(function (it) {
+        var st = itemState(it);
+        var o = st.decision ? it.opts[st.decision] : null;
+        return '<tr><td><b>' + it.n + '. ' + esc(it.title) + '</b><span class="ref">' + esc(it.sub) + '</span></td>' +
+          '<td>' + tierLabel(st.tier) + '<span class="ref">Reference: ' + tierLabel(it.tier) + '</span></td>' +
+          '<td>' + decLabel(st.decision) + '<span class="ref">Reference: ' + decLabel(it.refDecision) + '</span></td>' +
+          '<td>' + (o ? RATING[o.r][1] : '—') + '</td>' +
+          '<td>' + (st.note ? esc(st.note) : '—') + '</td></tr>';
+      }).join('');
+      var parts = R.items.map(function (it) {
+        var st = itemState(it);
+        var o = st.decision ? it.opts[st.decision] : null;
+        return it.n + ' ' + it.title + ': risk=' + (st.tier || 'none') + ' (ref ' + it.tier + '); decision=' + (st.decision || 'none') +
+          ' (ref ' + it.refDecision + '); assessment=' + (o ? RATING[o.r][1] : 'none');
+      });
+      document.getElementById('record-' + r).textContent = 'Record ' + state.code + ' | ' + R.label + ' | ' + parts.join(' | ');
+    });
+  }
+  function showCode() {
+    ['code-intro', 'code-print', 'code-min'].forEach(function (id) { document.getElementById(id).textContent = state.code; });
+  }
+  function syncPrint() {
+    ROLE_IDS.forEach(function (r) {
+      ['r1', 'r2', 'r3'].forEach(function (k) { document.getElementById('p-' + k + '-' + r).textContent = state.roles[r].refl[k] || '—'; });
+    });
+    var d = new Date();
+    document.getElementById('print-date').textContent = d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear();
+  }
+  // print every role with answers (or the current one if none has any)
+  var savedTitle = '', h1Role = document.getElementById('role-name');
+  function preparePrint() {
+    renderMinutes(); syncPrint();
+    var withAnswers = ROLE_IDS.filter(roleHasAnswers);
+    if (!withAnswers.length) withAnswers = [state.role];
+    document.querySelectorAll('.mblock').forEach(function (m) { m.classList.toggle('print', withAnswers.indexOf(m.getAttribute('data-role')) !== -1); });
+    savedTitle = h1Role.textContent;
+    h1Role.textContent = withAnswers.map(function (r) { return ROLES[r].label; }).join(' and ');
+    document.getElementById('role-sub').textContent = withAnswers.map(function (r) { return ROLES[r].company; }).join(' · ') + ' · Board meeting of 3 December 2026';
+  }
+  function afterPrint() { if (savedTitle) { h1Role.textContent = savedTitle; document.getElementById('role-sub').textContent = ROLES[state.role].sub; } }
+  function renderAll() {
+    ALL_ITEMS.forEach(renderItem);
+    ROLE_IDS.forEach(function (r) { ['r1', 'r2', 'r3'].forEach(function (k) { document.getElementById(k + '-' + r).value = state.roles[r].refl[k] || ''; }); });
+    showCode(); renderMinutes(); syncPrint(); renderRole(); renderTabs();
+  }
+
   // ---------- tabs & views ----------
-  var VIEWS = [{ id: 'intro', label: 'Introduction' }]
-    .concat(ITEMS.map(function (it) { return { id: it.id, label: it.n + ' · ' + it.title }; }))
-    .concat([{ id: 'minutes', label: 'Minutes' }, { id: 'risk', label: 'Risk levels (reference)' }]);
   var tabs = document.getElementById('tabs');
+  function views() {
+    return [{ id: 'intro', label: 'Introduction' }]
+      .concat(ROLES[state.role].items.map(function (it) { return { id: it.id, label: it.n + ' · ' + it.title }; }))
+      .concat([{ id: 'minutes', label: 'Minutes' }, { id: 'risk', label: 'Risk levels (reference)' }]);
+  }
   function renderTabs() {
-    tabs.innerHTML = VIEWS.map(function (v) {
-      var isItem = !!state.items[v.id];
-      var dot = isItem ? '<span class="dot' + (state.items[v.id].decision ? ' done' : '') + '" aria-hidden="true"></span>' : '';
+    tabs.innerHTML = views().map(function (v) {
+      var it = find(ALL_ITEMS, v.id);
+      var dot = it ? '<span class="dot' + (itemState(it).decision ? ' done' : '') + '" aria-hidden="true"></span>' : '';
       return '<button type="button" class="tab' + (v.id === 'risk' ? ' reftab' : '') + '" data-go="' + v.id + '"' + (state.view === v.id ? ' aria-current="page"' : '') + '>' + dot + esc(v.label) + '</button>';
     }).join('');
   }
   var returnTo = 'intro';
   function show(id) {
+    var it = find(ALL_ITEMS, id);
+    if (it && it.role !== state.role) { state.role = it.role; renderRole(); }
+    if (!it && !find(views(), id)) id = 'intro';
     if (id === 'risk' && state.view !== 'risk') returnTo = state.view;
+    var rv = find(views(), returnTo);
     var back = document.getElementById('riskback');
-    var rv = find(VIEWS, returnTo);
-    back.textContent = 'Back to ' + (rv && state.items[rv.id] ? 'item ' + rv.label : (rv ? rv.label.toLowerCase() : 'the introduction'));
+    back.textContent = 'Back to ' + (rv ? (find(ALL_ITEMS, rv.id) ? 'item ' + rv.label : rv.label.toLowerCase()) : 'the introduction');
     state.view = id; save();
     document.querySelectorAll('.view').forEach(function (s) { s.classList.toggle('active', s.getAttribute('data-view') === id); });
     renderTabs();
+    var cur = tabs.querySelector('[aria-current="page"]');
+    if (cur) tabs.scrollLeft = Math.max(0, cur.offsetLeft - 16);
     window.scrollTo(0, 0);
   }
   document.addEventListener('click', function (e) {
     var g = e.target.closest('[data-go]'); if (g) show(g.getAttribute('data-go'));
   });
-
-  document.getElementById('riskback').addEventListener('click', function () { show(returnTo === 'risk' ? 'intro' : returnTo); });
-
-  // ---------- minutes ----------
-  function renderMinutes() {
-    document.getElementById('minutes-body').innerHTML = ITEMS.map(function (it) {
-      var st = state.items[it.id];
-      var o = st.decision ? it.opts[st.decision] : null;
-      return '<tr><td><b>' + it.n + '. ' + esc(it.title) + '</b><span class="ref">' + esc(it.sub) + '</span></td>' +
-        '<td>' + tierLabel(st.tier) + '<span class="ref">Reference: ' + tierLabel(it.tier) + '</span></td>' +
-        '<td>' + decLabel(st.decision) + '<span class="ref">Reference: ' + decLabel(it.refDecision) + '</span></td>' +
-        '<td>' + (o ? RATING[o.r][1] : '—') + '</td>' +
-        '<td>' + (st.note ? esc(st.note) : '—') + '</td></tr>';
-    }).join('');
-    // one-line record for later analysis
-    var parts = ITEMS.map(function (it) {
-      var st = state.items[it.id];
-      var o = st.decision ? it.opts[st.decision] : null;
-      return it.n + ' ' + it.title + ': risk=' + (st.tier || 'none') + ' (ref ' + it.tier + '); decision=' + (st.decision || 'none') +
-        ' (ref ' + it.refDecision + '); assessment=' + (o ? RATING[o.r][1] : 'none');
-    });
-    document.getElementById('record').textContent = 'Record ' + state.code + ' | ' + parts.join(' | ');
-  }
-  ['r1', 'r2', 'r3'].forEach(function (k) {
-    var ta = document.getElementById(k);
-    ta.addEventListener('input', function () { state.refl[k] = ta.value; save(); syncPrint(); });
+  document.getElementById('riskback').addEventListener('click', function () {
+    var target = find(views(), returnTo) && returnTo !== 'risk' ? returnTo : 'intro';
+    show(target);
   });
-
-  function showCode() {
-    ['code-intro', 'code-print', 'code-min'].forEach(function (id) { document.getElementById(id).textContent = state.code; });
-  }
-  function syncPrint() {
-    ['r1', 'r2', 'r3'].forEach(function (k) { document.getElementById('p-' + k).textContent = state.refl[k] || '—'; });
-    var d = new Date();
-    document.getElementById('print-date').textContent = d.getDate() + ' ' + ['January','February','March','April','May','June','July','August','September','October','November','December'][d.getMonth()] + ' ' + d.getFullYear();
-  }
-  function renderAll() {
-    ITEMS.forEach(renderItem);
-    ['r1', 'r2', 'r3'].forEach(function (k) { document.getElementById(k).value = state.refl[k] || ''; });
-    showCode(); renderMinutes(); syncPrint(); renderTabs();
-  }
 
   // ---------- actions ----------
   var toast = document.getElementById('toast');
@@ -704,13 +975,15 @@ footer { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line)
   var framed = false;
   try { framed = window.self !== window.top; } catch (e) { framed = true; }
   if (framed) { document.getElementById('printbtn').hidden = true; document.getElementById('printhint').hidden = false; }
-  document.getElementById('printbtn').addEventListener('click', function () { renderMinutes(); syncPrint(); window.print(); });
-  window.addEventListener('beforeprint', function () { renderMinutes(); syncPrint(); });
+  document.getElementById('printbtn').addEventListener('click', function () { preparePrint(); window.print(); });
+  window.addEventListener('beforeprint', preparePrint);
+  window.addEventListener('afterprint', afterPrint);
 
   document.getElementById('copybtn').addEventListener('click', function () {
-    var lines = ['The Glass Boardroom: my decisions'];
-    ITEMS.forEach(function (it) {
-      var st = state.items[it.id];
+    var R = ROLES[state.role];
+    var lines = ['The Glass Boardroom: ' + R.label + '. My decisions'];
+    R.items.forEach(function (it) {
+      var st = itemState(it);
       lines.push(it.n + '. ' + it.title + ': ' + decLabel(st.decision) + (st.note ? '. ' + st.note : ''));
     });
     var text = lines.join('\n');
@@ -727,18 +1000,40 @@ footer { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line)
   var armed = false, resetBtn = document.getElementById('resetbtn');
   resetBtn.addEventListener('click', function () {
     if (!armed) {
-      armed = true; resetBtn.textContent = 'Click again to clear all answers';
+      armed = true; resetBtn.textContent = 'Click again to clear both roles';
       setTimeout(function () { armed = false; resetBtn.textContent = 'Start again with a new code'; }, 4000);
       return;
     }
     armed = false; resetBtn.textContent = 'Start again with a new code';
-    state = blank(); save(); renderAll(); show('intro');
-    say('Your answers have been cleared and a new code assigned.');
+    var role = state.role;
+    state = blank(); state.role = role; save(); renderAll(); show('intro');
   });
 
   // ---------- boot ----------
   renderAll();
-  show(find(VIEWS, state.view) ? state.view : 'intro');
+  var resumeBox = document.getElementById('resume'), startBtn = document.getElementById('startbtn');
+  var agendaBar = document.querySelector('.agenda');
+  var roleLabel = document.getElementById('rolelabel');
+  function closeResume() { resumeBox.hidden = true; startBtn.hidden = false; agendaBar.hidden = false; rolesBox.hidden = false; roleLabel.hidden = false; }
+  document.getElementById('resume-new').addEventListener('click', function () {
+    var role = state.role;
+    state = blank(); state.role = role; save(); renderAll(); closeResume(); show('intro');
+  });
+  document.getElementById('resume-go').addEventListener('click', function () {
+    closeResume();
+    var firstOpen = ROLES[state.role].items.filter(function (it) { return !itemState(it).decision; })[0];
+    show(firstOpen ? firstOpen.id : 'minutes');
+  });
+  if (staleResume) {
+    if (loadedAt) {
+      var d = new Date(loadedAt);
+      document.getElementById('resume-when').textContent = ' (' + d.getDate() + ' ' + MONTHS[d.getMonth()] + ')';
+    }
+    resumeBox.hidden = false; startBtn.hidden = true; agendaBar.hidden = true; rolesBox.hidden = true; roleLabel.hidden = true;
+    show('intro');
+  } else {
+    show(state.view);
+  }
 })();
 </script>
 </body>
