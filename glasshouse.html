@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Glass Boardroom</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: a white board-pack reader in UPF-BSM red and grays. Agenda tabs, one item at a time; three "glass" observer panes answer each decision. Light only, by design. */
+:root {
+  --red: #C8102E;        /* UPF-BSM logo red */
+  --red-deep: #9B2247;   /* secondary red used in the unit materials */
+  --red-soft: #FBEDEF;
+  --graphite: #383A43;   /* UPF-BSM logo gray */
+  --ink: #1F2128;
+  --muted: #5F626C;
+  --line: #D9DADE;
+  --wash: #F4F4F5;
+  --bg: #FFFFFF;
+  --glass: #F7F7F8;
+  --glass-edge: #C9CBD1;
+  --ok: #2E7D4F;  --ok-soft: #E7F3EC;
+  --warn: #946200; --warn-soft: #FBF1DD;
+  --bad: #C8102E; --bad-soft: #FBEDEF;
+  --f-sans: Verdana, Geneva, "DejaVu Sans", sans-serif;
+  --f-serif: Georgia, "Times New Roman", "DejaVu Serif", serif;
+  --f-mono: "Courier New", Courier, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-sans); font-size: 15px; line-height: 1.6; }
+.wrap { max-width: 980px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* masthead */
+.mast { background: var(--bg); padding-block: 24px 18px; border-bottom: 3px solid var(--red); }
+.mast .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 18px; }
+.mast img { height: 46px; width: auto; max-width: 100%; display: block; }
+.eyebrow { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; }
+.mast h1 { margin: 0; font-size: clamp(26px, 5vw, 38px); line-height: 1.1; font-weight: 700; color: var(--graphite); text-wrap: balance; }
+.mast h1 span { color: var(--red); }
+.mast p.sub { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+
+/* agenda tabs */
+.agenda { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.agenda .wrap { display: flex; gap: 4px; overflow-x: auto; padding-block: 8px; }
+.tab { flex: 0 0 auto; border: 1px solid transparent; background: transparent; color: var(--muted); font: 13px/1.2 var(--f-sans); padding: 9px 12px; border-radius: 4px; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+.tab:hover { background: var(--wash); color: var(--ink); }
+.tab[aria-current="page"] { background: var(--graphite); color: #FFFFFF; }
+.tab .dot { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid currentColor; flex: 0 0 auto; }
+.tab .dot.done { background: var(--red); border-color: var(--red); }
+.tab[aria-current="page"] .dot.done { border-color: #FFFFFF; }
+.tab:focus-visible, button:focus-visible, textarea:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+
+main { padding-block: 28px 56px; }
+.view { display: none; }
+.view.active { display: block; }
+h2 { font-size: 24px; line-height: 1.25; margin: 0 0 6px; color: var(--graphite); text-wrap: balance; }
+h3 { font-size: 13px; letter-spacing: .07em; text-transform: uppercase; color: var(--red); margin: 28px 0 10px; }
+p { margin: 0 0 12px; max-width: 70ch; }
+.lead { font-size: 16px; }
+.muted { color: var(--muted); }
+
+/* code card */
+.codecard { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; border: 1px solid var(--line); border-left: 4px solid var(--red); background: var(--wash); padding: 14px 16px; margin: 18px 0; }
+.codecard .lbl { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.code { font-family: var(--f-mono); font-size: 20px; font-weight: 700; letter-spacing: .08em; color: var(--graphite); }
+.codecard p { margin: 0; font-size: 13.5px; flex: 1 1 280px; min-width: 0; }
+
+/* intro observers */
+.panes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 14px 0 6px; }
+.pane { background: var(--glass); border: 1px solid var(--glass-edge); border-top: 3px solid var(--graphite); padding: 14px 16px; min-width: 0; }
+.pane .who { font-weight: 700; font-size: 14.5px; margin: 0 0 2px; color: var(--graphite); }
+.pane .lens { font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--red); margin: 0 0 8px; }
+.pane p { font-size: 13.5px; margin: 0; }
+.steps { padding-left: 22px; margin: 0 0 12px; max-width: 70ch; }
+.steps li { margin-bottom: 6px; }
+textarea { font: 14px/1.5 var(--f-sans); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px; width: 100%; min-height: 92px; resize: vertical; }
+
+/* board paper */
+.paper { background: var(--bg); border: 1px solid var(--line); border-top: 3px solid var(--graphite); padding: 22px 24px; font-family: var(--f-serif); }
+.paper .hd { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; font-family: var(--f-sans); font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 14px; }
+.paper h4 { font: 700 19px/1.3 var(--f-serif); margin: 0 0 4px; color: var(--ink); }
+.paper .spons { font-style: italic; color: var(--muted); margin-bottom: 12px; }
+.paper p { font-size: 15.5px; max-width: none; }
+.paper .figs { display: flex; flex-wrap: wrap; gap: 8px 22px; font-family: var(--f-sans); font-size: 12.5px; border-top: 1px dashed var(--line); padding-top: 10px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+/* choices */
+.choices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 6px 0 12px; }
+.choice { text-align: left; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 4px; padding: 11px 12px; font: 700 13.5px/1.3 var(--f-sans); cursor: pointer; min-width: 0; }
+.choice small { display: block; font-weight: 400; color: var(--muted); font-size: 11.5px; margin-top: 3px; }
+.choice:hover { border-color: var(--red); }
+.choice[aria-pressed="true"] { background: var(--red); color: #FFFFFF; border-color: var(--red); }
+.choice[aria-pressed="true"] small { color: #FFFFFF; opacity: .85; }
+.locked { opacity: .45; pointer-events: none; }
+.hint { font-size: 13px; color: var(--muted); }
+
+.feedback { border-left: 3px solid var(--graphite); background: var(--wash); padding: 14px 16px; margin: 4px 0 8px; }
+.feedback p { font-size: 14px; margin: 0 0 8px; }
+.feedback p:last-child { margin-bottom: 0; }
+.verdict { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 3px 8px; border-radius: 3px; margin-bottom: 8px; }
+.v-good { background: var(--ok-soft); color: var(--ok); }
+.v-work, .v-prop { background: var(--warn-soft); color: var(--warn); }
+.v-bad { background: var(--bad-soft); color: var(--bad); }
+
+/* glass reactions */
+.glass { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 10px 0 4px; }
+.glass .pane { padding: 12px 14px; }
+.st { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; margin-bottom: 6px; }
+.st::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.st.ok { color: var(--ok); } .st.concern { color: var(--warn); } .st.object { color: var(--bad); }
+
+.navrow { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 26px; border-top: 1px solid var(--line); padding-top: 16px; }
+.btn { border: 1px solid var(--graphite); background: var(--graphite); color: #FFFFFF; font: 700 13.5px/1 var(--f-sans); padding: 12px 16px; border-radius: 4px; cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--graphite); border-color: var(--line); }
+.btn.red { background: var(--red); border-color: var(--red); }
+.btn:hover { filter: brightness(1.1); }
+
+/* risk levels reference */
+.tab.reftab { border-color: var(--red); color: var(--red); margin-left: auto; }
+.tab.reftab[aria-current="page"] { background: var(--red); color: #FFFFFF; }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--red); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.fig { border-top: 4px solid var(--red); padding-top: 18px; margin-top: 8px; }
+.fig .ftitle { font-size: 20px; font-weight: 700; color: var(--graphite); margin: 0 0 4px; text-wrap: balance; }
+.fig .fsub { color: var(--muted); margin: 0 0 18px; }
+.levels { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-auto-rows: 1fr; gap: 8px 22px; }
+.band { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 14px 8px; color: #FFFFFF; min-width: 0; }
+.band b { font-size: 14px; letter-spacing: .06em; text-transform: uppercase; }
+.band span { font-size: 12.5px; opacity: .9; }
+.band.l1 { background: var(--red); clip-path: polygon(30% 0, 70% 0, 77.5% 100%, 22.5% 100%); justify-content: flex-end; padding-bottom: 18px; }
+.band.l2 { background: var(--graphite); clip-path: polygon(22.5% 0, 77.5% 0, 85% 100%, 15% 100%); }
+.band.l3 { background: #6D6F78; clip-path: polygon(15% 0, 85% 0, 92.5% 100%, 7.5% 100%); }
+.band.l4 { background: #CBCCD1; color: var(--graphite); clip-path: polygon(7.5% 0, 92.5% 0, 100% 100%, 0 100%); }
+.lcard { border: 1px solid var(--line); border-left: 5px solid var(--graphite); padding: 12px 16px; min-width: 0; }
+.lcard.l1 { border-left-color: var(--red); } .lcard.l3 { border-left-color: #6D6F78; } .lcard.l4 { border-left-color: #CBCCD1; }
+.lcard .lh { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 12px; margin-bottom: 6px; }
+.lcard .lh b { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--graphite); }
+.lcard.l1 .lh b { color: var(--red); }
+.badge { font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; color: #FFFFFF; background: var(--graphite); white-space: nowrap; }
+.lcard.l1 .badge { background: var(--red); } .lcard.l3 .badge { background: #6D6F78; } .lcard.l4 .badge { background: var(--wash); color: var(--graphite); }
+.lcard p { margin: 0; font-size: 14px; }
+.fnote { font-size: 12.5px; color: var(--muted); margin: 16px 0 0; max-width: none; }
+.fbanner { background: var(--graphite); color: #FFFFFF; font-weight: 700; text-align: center; padding: 14px 16px; margin-top: 16px; font-size: 15px; }
+@media (max-width: 760px) {
+  .levels { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; }
+  .band { clip-path: none !important; flex-direction: row; justify-content: flex-start !important; padding-bottom: 10px !important; gap: 10px; justify-content: flex-start; padding: 10px 14px; margin-top: 8px; }
+}
+
+/* minutes */
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; min-width: 680px; font-size: 13.5px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 700; background: var(--wash); }
+tr:last-child td { border-bottom: 0; }
+.ref { color: var(--muted); font-size: 12px; display: block; margin-top: 2px; }
+.refl label { display: block; font-weight: 700; margin: 18px 0 6px; max-width: 70ch; font-size: 14px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.toast { font-size: 13.5px; color: var(--ok); min-height: 20px; margin-top: 8px; }
+#copybox { position: absolute; left: -9999px; }
+
+.print-only { display: none; }
+footer { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-block: 16px 28px; }
+
+@media (max-width: 760px) {
+  .panes, .glass { grid-template-columns: minmax(0, 1fr); }
+  .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .paper { padding: 18px 16px; }
+  .mast img { height: 38px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .feedback, .glass { animation: rise .25s ease-out both; }
+  @keyframes rise { from { transform: translateY(4px); } to { transform: none; } }
+}
+
+/* print: a compact, anonymous record — the minutes only */
+@page { margin: 16mm 15mm; }
+@media print {
+  body { font-size: 10.5pt; }
+  .agenda, .navrow, .actions, .hint, textarea, .no-print, .screen-only { display: none !important; }
+  footer { font-size: 8pt; padding-block: 10px 0; margin-top: 12px; }
+  .view { display: none !important; }
+  #v-minutes { display: block !important; }
+  .mast { padding-block: 0 8px; border-bottom-width: 2px; }
+  .mast .top { margin-bottom: 8px; }
+  .mast img { height: 34px; }
+  main { padding-block: 12px 0; }
+  .print-only { display: block; }
+  .tablewrap { overflow: visible; border: 1px solid #999999; }
+  table { min-width: 0; font-size: 9pt; }
+  th { background: #EEEEEE; }
+  tr { break-inside: avoid; }
+  .printbox { border: 1px solid #999999; padding: 8px 10px; white-space: pre-wrap; min-height: 36px; font-size: 10pt; break-inside: avoid; }
+  .refl label { break-after: avoid; }
+  .record { font-family: var(--f-mono); font-size: 8pt; color: #333333; border-top: 1px solid #999999; padding-top: 6px; margin-top: 14px; word-break: break-word; }
+}
+</style>
+</head>
+<body>
+
+<header class="mast">
+  <div class="wrap">
+    <div class="top">
+      <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAbgAAAB1BAMAAADO5eleAAAAMFBMVEXHDy3IES7HDy3IDy2tAwiqAFT+AFl/AAB/AH//AP8AAADLEC7/AAC+AD3OBSvIEC2N2R36AAAAEHRSTlOfKWDgBQMCAgIBAP0BBAvWuq/CBgAAH4dJREFUeNrdnXl8U1X6/9+5SUtKWALjjKWVzqWACAIGiuJuVMqioHEBcZzBuoIdheiw43JRkFYWM7iD+o3oSEHld2VREMQgOgLSTmQZNhuvoDM4M/R7oU2btsm9vz/uTZqWFIWhvL56/7rLyTnnc85znuc5z/OcJxZR4dSuPo8lP8m7d7mA2I7MZ9IBCHy+C0uJBlDtuRaI7Tj/MaOxHedPOxCIjMhamKMgPq1YjRpin67qPln9JtvlMauM2i7u8y6TjhbnhiBWd3fs6Oo0QPyN5xuHx220SevXTtBFy/pTxIa1Qkt6cvWTjZtwoawAiA9L1FTZANLaGJ9s9xVpgKDNngcQnv6khniTP15FTX3nm/xMkIPms//FOySAISWiQqwui8hdHyggdgkywe0Guo6XqK5Mb76LgvtUwTXzQ8dLBwHq9kig6Y0+RRePF4EV584zSj49PgiR5BLJD3WjD0gArPvdfuONvdqZXCi6SwI9g5YA19zV2hsEMnTAmi8CVCXQnR0D4brz4+OwRzhBPR88EL9bP9mc3aXbkgu00gHrQ2LzVdhOI6x8qNwCFSqgX/U12N0mrTKrii0BeEKH4J8CEJm3IQCf9DTmSwKwT2lM9YPvAiJSEURfqjdWQLtuu5NKdB5WAnanv/npEU4ftvDy5ctXeGD1NcCKywEU1fxW9kaHypHguDeAcg7YxjsGjwPH7ADAjHfWr1+/fuUFseTa3psLDLlk/G1uaOc1pic60pVUwp/ZqIkWnrmzHWgvQGUkHaR+hK8PLC2Ps8IP7t+wyCOjEB18JzxUDFaPTOu7NSC6PcWgj50Ok0s2ZrycP4NohW8EAHN2JBVRFcJzpdWN+Nrx4GxXnyyM9u+mensoHduObCwZMYRtLto5ZUu6ORvC3Qp1b0Hle8JDJdRIrrLOv34BHv+2MyBcowBoyUKp9hsJ27p/VR/sUuj1sbS+HgC9rmEyhFu/pV2QKsuJZ65y+cmCq2nug3YBUGvDoklcLtK2bch8XxHCWtmGgX9yZcLogxs5VN73CFpt/GPTa/cbfsKbY1DebRLoJgLH9ISgwFIlMbwLWq3txGT5Zs3JYcuomt7cp2AWerpGRIP+gWD0BllptL4fq1cV6DimANLbXCFbJxY0U0/B+zA5EAD2hbKxFr63H8IO5hxJlNA1yP0njsIC1wnBFcRODlx9NOXrzg5mjgRpBnTvEqRiTTaqM+m7WIs08TuZcFE6gJCJHRWwWvMASpPrUoMBjigA1t/3k+1O33Vg8cj6PxIlyt7wRyrmg7MgeAa4JT+EQn+YBrV9wekm8pwAA5J4mSUET9krQTAkQMUnY8dSAMRKS0tLSxthE75zE37WmPVHnIAEWJw4HpMTc+sk9pwATvVMcEvrWOjgx3ZMBVVBt+iS9Kf9hnZktebRtp+fUZt3g/4NAIpSZPxw71QAipJVlZiE0KMcgMeHgeK7FJgDz69LzK0TQWsjSVMOnglwdoMvPTFXIbZfRte2BtEzDIqPlUKNEkB0AvPHGz/o6uQIgNHfyNlJyzMjDPreNAAO+sB1327gvKvlYxfFtbM9EvPGrwgmmE0LyzlDlLfJC5IehmIfItZFkgJw3lT4IQvbMVWDarNoOXAC5YlWhgSrjUFgJUC5HccEky4zKmH7Rukr2mefkTVncOuSL0FvC6qz4DB2xVALi1955RUZjhUpwNZT1dLTn4UvJFMteAJEr7qWaELHa0lwkalTp0qwdbZMzoNwbP7q+U21o2kfAAw4uXpbEZ/h2i0ePjG3e3KUyMcPrf4YVOkMkGUsBC6vjznZIadKeAHUQCPtaPBbaQhAvaGUCSIhgMGGvHglWUEBLKY6onWNEJx7HaAXvI+jsLYEQOpHbPM9RKDHjjOx5l4xdBd9X1qlC2Es0EuKa0cRO4SX+QsAZpp7IM1UTHoeP/Tp9UArgxkFHygBaRvAoTnQ9e29gPBFoomZ9WcCXJYdXt/kcxS+s0siw+Cd5n71FqVqH4771ii6DprRa3HkWW0OuIG6SwvAzpimRgJzq3v3+wm+E1u5NDBJBbBYGpqIpJ0BhqKEQqFyFShq2IE7xgcBohu2eCDsQ2vrpv1VIkDHNkWPogLp1ffff/+YRti0dR7sXoMZLVBANber6SIZHoBIA7U78sUzxC2fApzz32x44SwAEK7p74SlhdDbSfRK0dwFRO5ujhlIIlT4AWwXy4QXmvrjLbNhL0D3a5NYqfMMgVsIwOEkTVo1FP+ts0H/FrxOeOYzwLZFJtavuXrUw1DymQjC5dNAiAtqfaNEAMA5NIli1DOw5tZFsNhUUFGw3QOgLeZDc7m3OqcOx4PB8b8fBY6LDjkpnebHEqFBcY7sTnrgWciYMP0SYh8qAa57vI9JrlElsVONTDCb6BHfErckuBFA5C5gl0yloSlKUlw70pa9IVOx0VNngag9VsrFfri9oLupmzUIFPOhd58ATxf6qHkmC3LcJjhuGWyU2iOjx5uYWR87I4qzpVYm/FxVW554Twf0IO37hPYB0HHvXt5+uO2j8lc+tl44WjuwDzoWJCnOPCMD6aMMVrk1swTHi49w5F2omZsW777e5dIAkG7BbGJCkLZHzpjizMxXd8K+Rz2A6CTa13MJAL0+6YRjkbVi+GDgy1cIQE2xIiYUZybVAsw1Hqq/WwA4DME+OphQH7VXCn3AhJ2wb54byBGJjpeVM6NbQm3bGZArARwcCqrX5OLvuoE/1ad/FLeXM/XzRgyyscFi3b0Jo8biJNX4lkkA7R6My76CwzTeErcouIEzcBLZaIjaKxq0I613N0BK025+ybQ0XvToiSzC1882ByE8bk2yIbovQIFKRC0A+Ho+9FdPBzghV/wx7XlgZM1/nMTWKwA1FpgZZ+N9FniACFrJ2R6AIetWn6imtHNfnAgwafo8T/LKftULtFaJPafEEUze34wj5DKJmvqfaEMRNrqFMhfUR7Pg2hXJBkNxSFzBrEu33guLjY/CfbA47CVDViDYYyb/+wrUp9XM1IToPEEDzvYk6aY93EkPwkb3OKfy29qFOQpgu4e28wCEsJd9Hz1E2wVGE0mt/VfgxD3ejIVaSnCJq2tMaXZsXi9ILnPOdz+2zcgLAtHVnia9UH4qoZ0MtxQOFcqTxjdjSfvybwAW4R5gsZ55g/l6sZ55g1By9EIXoP1hs/cxD1Ae+6uXCYYyKZTEF0zmDdTJ8YffeMAa3D4WvcLEtgiz0v3y0dlK4inpw381c+JNfnhqQeiEM/d/6ToJhhKzieFxTPyWn811EmSp7ZBu/AvazwfbyczcmhnkPtgSUv//AjjUiDqA4b/9JZJlbMhd4T9bxm7Rfong0uuBaNGn2i+RLGs1BIS8nF/kmus2A71GK21ePRDyVmbl+RtUlV65mz82b/Py4kXyTBVAWNUrd/OnSb/e3jv3zfNNzdWal3eciTwrb0l2/K2QF7/6n7DLDUI8V/5WKgWE7CdeKgUQlndzIbwv1e00TLyb/JMnW03/XAohXt9dAQi442ooQNY/mlnAm90A2d/HXywZY4SWNOdI7FoOIKzwnNqaC/XtWwqIyqF7jZ3+ilsFjY0jSlkyBqyuvBuwDtRfa651YXf0CQXh188FXQA57nEV0KU4NwTBEihRgFjdTGyzADYPND6XmlNaOmZcBXSpNcJvXlaINNbyouUvfaMgZC7MUSBWn9j66U9bfwo4YcnmDgx1oyyf3895XgHEbp0YkeVLx6m/LRYVYqUopG+nWRdtTvUDMhCZOFsDoodmLwMiN5aICgXFaxFRIL22k2St0CC3Zvy7xmfDBl2fN7mnBFzYa6EG4rJgZEojf6nQLfOmABCe/qjNqMb8MCU99uPgYnU33+iWuPP3B8YMG7qMO2UPq756peZQ3pPLYNgbaZznwUVkatMRTVKqH5AB7C/fISvw2ZpXAezrbv4fwJ4YQwn3CoiFnnnX+Dz4LwB8/vY7hvb9csSYeHuTkdt7dJ8RUVUYCCZv2qX6n0SWW5CIgOVyyfhldPBdZIzrOQ/48E6ZYX6gmCYjmqRU32I6kqJ7/g7Wi28y36+8I4V9Y+f9PvPuowlyMLl4xh2LTjBy4Hh558lzS2vbfEOY6bvMD6vnRuCsqVzshpcE31lTZ4Ft0HC1mR299h8gMhX4RIf3ihOL5bv3jm/z1uzEfdE24LVEcVamso1n5SVccBmPBU6eoUSXe32AlrHYIwPExk6/Icu/g4E1Of8K6Ps9j1iq6hj/YYYvtSio3yPDYOXfI9/Bca/70iF3QWS82v5AgJV9jpeYS66H8MNq+2yJjHGugrrbssB2bXtLrUw0c9TxDHHWJhmGtLfE3oWiOg1gstGPtgt+ElkumWWM6pWGJUn7ZtbcrawPj757neh3FLo99bFOHPlrs2a9SqhZtnUeXh8K1gsOw5Ri+PU7OKa7mq7SNV9dT7jQBy8C3Z4MndfqMNxdAjUemRWVx4/c6IdhcgnYvD4slx06BGw151L7SUJ8zFlGYWM1eLvPqLx7L4y4R/tuDqgSugY7cnObqUZvD6N75ea+NQl6u/NGQ/X0/jtWLfKC0tTuFhvrhN/N+3THqkIvTPyW10dDTfH5nbtufQEsU45b1D2GQbjnqs7ZvaeAvasfwJZrXD9RQ4nTmzHOPrVovAv69KH6t9A7iACRUCjUnCBwgTU9FBq1Q6IodswJ0waX9R3RbRL0uKKpkvqNRHjxW1f2HdFtClheyx3ohKnX7D5Uftl+D/aKgqaVt3PDkAdHHPp+x1AvDLgm4S9rvj8nVL+EIbIadBKZEcR+BGbESG9PbH+z1SjPQ6wj2C/451ivtlsi/FQA2JsLM/UmZTu/Ce16FABfD/VgVzpYJMKzNgJpihN6HecF/rcTuj4PaJ9NgomWU9Qtg+AxqKLrOBEF3Q5USqCR8zw0H3Ir9IGlGzfnahlFRY/adbBkxifp8VYA/3a88847JTKA/zAMbwcYwUFKkQaW3yTcb4/XNq37a4nwcx4ArctxscU/DVzvZNGp/aO4QIE2ZkUWYO+JlGwL0HrWFaE3c/PyXDowPA1A6/l9/o5agN27R44cOdID4FWgo2Fj95RAZf6NUGwEGkW6HC/AsVhA6GR0K8OD43UR0LeUlpaW5p7ifm7FzXtcDA8o0FYC8IFe02wkuG4B5g9p/0qofxlip720NQhAecaUNIYjR1sMqBBZYaxwS3k2A6b19set/a2URZIWOU6GQjygraMIQYDYRQChkwVnMm5PBMmIZqpsiw7STcyb0Czj1da9L8O6yI2/ekH24CpJRAatkvSyJnEYB13EDqQlCEeqdQI+N4C2L4i1VdOBA4pN+boAcPrzYKACmDbokwAXTAq/wuem1mJ0QkE/gVApTDeURdv4KY0Ia0TpcVIrBthjiVB7i+koNcw00GZP2cONB649BH2eRBgm3s1gUEQ4FjspbulzNuy8UQuMns5LwwdlcvP1HC40VlF0wdPyj61zqfGsJF/epNFNXFWA87/aiYuDmrRse5NI0IxILd1IgYooncCoKTw1ztQWr/8xS1MTRtRoaH8k1u2/NTPEhbm4F7sLyLkeRK+wx2003dwV2jDntqEAGZOcSSxhlWEJiOTn5+fn598KpDmkxKkOe3zynCYiJ1T19xw/GC5TsvudjWZeOgmGEnHJqKqpdjudRhecbh+qvw9Ssw5M47rG9TI9+rwLquRqGCJzzbUxXMrVADlBrH8pSDDC+Q+qIHiDAEIPF7G6pgwlBvGI0Uc2gerdCeFHUpJ1c+CCewHqlh5NnkLZheQkPM9Wb8EWVBS6ktpFdfY5tWXb79/ygtfH0nAMehkrRxylCMsBrkUFKv9tzI59h7ED1y/4D7UiEDJ2UrWihNCUW7aKAlmGv6tCIeICuK7ux/XmBnDKvkzsMfnWRGy26sLeUcU6tBOCjj3M0fVpUN6MKP/hBxhQlv3rSWDRYvDYWd8DHFrMJAtATFHAWplthhdW+IIA8id+dnacDUuNWu3fZKM3lXMRHfR/GouoRib2ewWwDdABQ8z8+JqrjwG/uuPruYkQaiAk0ec9GL0GtIhgB/HcUeNTLfjA5NFTge+3vQ+0FuJxzNGz4MnjrPJrYdUxQ2ypIM4UQDfI7rUZMKJpmFpaGwnHQzKA8A3xmS0rLS0tLfuJDMUuAF/svtg3GCCX2ioJln4a3LaBSEcvOnYiCKvPX/9SqqnzHlr35ytEsHsBeks4nnYD530DTzRdQwc+hsr9ItB1rUzk0xvbgONRN1DnVKH3cUaaPkFQ/whw+dwGlfBkuKWuA9tGdbIdAdSN2CEitRs/YK6MXqygdaVNKyzdAugpHXTnYb+2Y25uFwXQ26gwZ33/Hauic2Hf5qZryAKOew99WrqqvBj0TVpvD8wJ9Co956LBMnyqmlFSCaPrEju8/X3vztv6f+iDB/uePDhtnQdYH+i/Clh2W6xWI6ZE//LneTD1QhA9DM9p/qyLqsIXZaFQeX/Q9SNV0Hp2Wd8Rmb4UYktb54G3H7oyb8TLPpj1MUe2QOtZf8/77os/Qs06hYazBmUAPZ8Fx227Dl205Rmw5aqnYJR95IXtQPj2KXVg76d3G1YizCH6KNQ8GgTJjugkooOQkULlKb8Xtt2mxAb8cJi5Cw48CTz9sNqhk0T4yeM42h8/B8eLD6vtDwTgu+eVcq0TzB6vWmplGO3x0BAy1eZxDdI+/H8yHw1pT8eX4djtivXkwSnfjpEJT5+uZCGt/WQ1dvS9xT4IF3rc4LsJ1VuQ1v1q+YnFKXRxrSvw0c32ZQEI+TxrvvLhMIx0Cy7Ja1r44JPuAI5FEICauQrpgU0+7EZx2xVeBRIhU9X1AN7ntifeTBMLTmHmNPHFsUQW5hwaq6u1G9OcTp6a2us+RcicmwagRIKKwsGXxq5NRRZpa77ymWc6auamcUsiGtL29bzj5KK1Z7dX4/fjPG649uIGVeDtFGL0wLdj4gprzaO2U/LPHVxXhLDCQxFsBBT+nuN7BoQyF+AntsEG2nlFO1IKzuuHJgLw/QqxLZ+bm5F8f4rOHlzgMTs7bIkNiG0xLc7ULAumsGhbS18ifpY5EDwl3VIbsbl3mQfyVu4QYYcLnDdvzssrcxl6kVHyQO/UDrq0kpHGYE2foQCXTZoIwJC3zwUiRBPKYADQSl8can5+C4DLFt0HwIXjclNa6/ufN9INMGn63GBDNT96NReHEqvLMk9jA3T+Ppw1eYbWcMTseBdWfdrFVyoI58yTPQD+e+6rgC7FO/qC8qIijHMDWt0Y4+y8sHHgzFDcCQSQGxpXAV3WbbcB4tCKhOHrdc08EG96ecpcEI2Oofvs/wJcNNopMjbu9BCVnd073dgQ9JjSP7fdOOjR39AahL5BgC8vPKF/bvmohBn9BgBr5+Z8m0btp+yfayJps+rbLIz3/mDhn+tPdE4NgAHZmROmZU5IBK28OSfyRmHiuJWxORD6EQsCWK95f0rkDT2BjRt23l49c061gc2aoM2E8jggO3PCdOdbnsbVnNrMCbm7M8MrOhlcPPfsvQ9WvRBO44Qz9/PxiWtfT0UYbkqodkM55LTo/Oyu1OAE2zgRy5SxflO+SzW+2z/4pYDj2DIJ+6JeQdE4nSEdi7T2/lLA5cwwpJKxsEe8wJY7nlN+fuBSc0vlQw+AXqwAWP81+WCJ+IsBx96iRo/PIPwMsTUHrn4TgDbYfNz8wC5+OeDSBjV6vOLHsX35t0SocfYTWGYr5m38Tig5mnj3q1sS4c33JykhY6kxpXidn4ZY56TqhBLVMltpHBedXHHmDQ2fwHlS0ektKcQFVxlQv8ZzKr/VWvgsz1gSrpyxwD5FAcSzXWQYduoar/mOsfFzADVe2BdX7zdq45zKb7e2ylHMGszrFfFsF8a5BOMXGT7BkjgJwyV3h71cIinm0YYHBtzTAuDkOhnuLHABriwfGIe3/W/IVNdrgCAs5+YcDyD2ksIxAKtlObjNnYc4aOYy4K+Pz0gDsXWCLKsr/ZuWwwQngJixHJ4QD4UTOU4iY7vsXE71/nTAmeWLXPLB8iSD52kNWTaOcKoJxioMlA3HKNAGJt/SyEemt204tSiUPzYPwPH0pJQ7NeP8pHN0CieQAEIX875Noy/20wpOUQFhjyvZ4Uvbv8UfMyY0soTlPAisvtm47+mLxz9dlqrmDw8CSM3II/t9gZY/hdXjoHnIOU4XGhB9PUFjFf5G86yCmWUntuf8xAjMTuXfs1iMEItmGp5zN6kcP6c18cTMegynpXl1H1YCqL44JZU0Ysu7XGBm2cl5JgvCN4tH3oU5vzlk5tkCsLxtnFWrsyYI3DCmmDu7TIPC98dx6J/ng3Utk4KnG5wWSYNunfYm5iaTSJH0z0QKk4zCMQ0mkvoaiYu3GFl2XtjwIOHCEmq8PvRQGkBWI2egfaysJA9b3Cdm+soc002+pPVcbiQ/qFt+usFZ8xUF51Df1KKEq1APsqk+sc2tUBuHi/VZjLMgiDDkLvjdkn7EJoOjsEAEfrVKSmzFI0WS0wndhpVE4u52YYCxvzRd7nP+mgi0Buc/DnMo7/SCC18fcMsgKXGGJvS4mjQRrYGaSiobJ1z7dB9Ov4taHcJvvlaAMOxqH84CFYglnUFuE0RRwZfJY3MTKYgaCW79gjjxlII4bSqdY8HTy1CcKBLCEDnuHrBY4BYVx0QxntTEMqSBkTszsX0CU/obx/Wv/p8C0PZ/lupMe5XI0vLkYTvucswKtDC3FFl9MxYLmL3TN4F4LzhNd3N37DkNtnBJoTLDg8ViHNe/ZAHAD+/DgIMAwpO5ubnmKVL7YSzpsEulIWRITAramwJn3d3Ch+DX7q2yUKsRftl4XrFpdORIV1Akg7W1g5Iv05ISrumIWC4oA4WI6ncBumUUbTSAio0NHvjIfLRaW31NgIqGAIOkhrd0kB/Zb2s5cE7g42yt1tZtWEmcGqR+xF6sgjwjUR5fe31t71mTlHCt2JeJ/Uq3R1UDzLdCLmjxUKOzBjmBw8Z2ZOUD1kG+vEoiDSx0EIBergAIzlQxq6ePLL2AgGOi6M9k3nlG1btUBPZJTDJDxoSLiYadSQnX1DZ/AFUSvnMTSwdCoVBCB+nQpUOHDh2yogD2T7G7C2Kbk4IXwh06dOjQoWNBAODqOfCF0LJkqUuS0+99g+3eqQB10QBPTi14H63O8KhpV8LSbecmEq6hqoJxjlxCiAETgwD6xwCPbgAIG3lh/t5FViT1q9EN4OwbzEHdCcSW/6/0yXUty1AygiiP7FQRg4kgk7/3VVUcfzJfLPPS7mopkXAtMv8fusRMS1xnEo98np+fnz+oLjWv8qkUN9Py4wqOiS2c90tkwFdVgYjJLLvd5Ef0XVHUkA5vsbY3mi8bOVCWONHTY5cUokUaAk/sRUB1kjCUHosHvFVZjqiBpkIiHtVxaA7sqW1ZcGv3TozqxHwPJEKQKp9Swz9Qap50ULdnMcfAWdf9KvR+uk3EcenB3dLx0TKTjJAiM7/QbDTL/irUprplL+kWgLoN5dKmSIuCs32crdVc9bUgAPjcXoXY/I+pWSR9ZOYjTruknyzkJhKu3e6HWeCWHe4AkTQ4vKWhsn8tb7x6HHc9TeT5Y4ltQqPP1qhCRmH7lgRXLdB+0WT/E9MAiN12FEYB6xMZ9/j3WdgN3Vm/cTvnjgLrWhSfcqfcflEBXADEzyC12QCQfmUidLFdeSe9OtFWWzkN4F6Tuw4fDDlHWxJc60pJOqiyTzaPgUo4jBTYiXR4ylNwVinAign+eOqTpdXefkR3+AuUIrC2i3esKtlUdEk/WXn1cr31sQY/tZYcYpj+zvLA1GkpwblOEkUk+q+UoqBnkFA/RF9PgLoGfTnqcRkb7rQL+8mP3GEK+ASFpUtOIxpslcT3tal1BJGVExj2VNfmNlsZLp9FSQmu9GTnqCaruS78c1vchtK1IXE4itu8OWbH4QKEbQ0Daqnzfg5Ld8KI0iXWB1MbMALBsIJr1ebmejR8MHY5FTht1ElTYOqM636Vq+aGFybiNROZ6HpcY97vf9ZMMqpJSRvRVU9Bu7lLQgd/PeauODjhSTUpRXD9mmxdJvkImNhYxUw/7yEpJbd0rD9Ni67/ucxN5Og65iR8JaBX/U6aWW/qFrbP3pDj1pVbFADLdtT2vY8QXboOfrg/MfoVZU0MWQ5sKxsIr/o/TejyVbWFhbhFAHRDwajbLWHZYNryGgR1WyUI0L3TXs7ZAFCdTe8K31c+tt3Wac6EdxJ1tRroSgqu19sAlRXJp50MGfDX+GHByy9qYXB1OlDs7oqZGX72n9MAUcSav9B0QV/wYScj4ZovstIrgaWqjhn7hw8GPpq68B0jnSLAov3LjTz/5sRsktGTMqy2NuWc+9q4Jemr7JY17Vn3SUa4PvDQjbDrV6FQKBRai90d36TaLvYA+BRiW8eEQqFyq4Sekb7BAxQVAQ+lrtonwtM5iQj2Rlsto+1abwtnjypQGxIaXg5OCeDrj0GR4zzgmBOwDJQRjCn6TRDrFTneF+J8+NnUNatrYecJA8gvn3Q8OOlUgQRSs8vIfFfc5ha5xgPQSoClWVWmxN0/B6i2wDw9nrHY7vYrvUaaabDOSgmNAx83l7E5rpWmd5Ea/hnBaMuWf6rg2r2e/CTZBlWuSut/7qDK1TBiEFTZBlUeM5nBrEDl+spBiJIHbN3y1coNxwZxY5kLQMkfBKr29aLbamUu7PVc+Z3H1mNLuAcrVzmrBh39nWQRBh2VlXphEDgjDGqAnSEM4kYjl1vVoKMGM4uZbf1/jLiEFis4aN8AAAAASUVORK5CYII=" alt="UPF Barcelona School of Management">
+      <p class="eyebrow">Artificial Intelligence Program for Senior Leaders · BSC AI Factory</p>
+    </div>
+    <h1>The Glass <span>Boardroom</span></h1>
+    <p class="sub">Costanova Group · Board of Directors · Meeting of 3 December 2026 · Four AI proposals for decision</p>
+  </div>
+</header>
+
+<nav class="agenda" aria-label="Agenda">
+  <div class="wrap" id="tabs"></div>
+</nav>
+
+<main class="wrap">
+
+  <!-- INTRO -->
+  <section class="view" id="v-intro" data-view="intro">
+    <h2>Before the meeting</h2>
+    <p class="lead">You sit on the board of Costanova Group, a fictional energy and telecoms retailer with 8,400 employees and 3.2 million household customers in Spain, Portugal and Italy. Four AI proposals are on today’s agenda. You will decide each one on your own.</p>
+
+    <h3>The glass walls</h3>
+    <p>Imagine that the walls of this boardroom are made of glass. Three observers are watching you decide, and each of them will read your decision differently. Your job is to reach a decision you could explain to all three.</p>
+    <div class="panes">
+      <div class="pane">
+        <p class="who">The Regulator</p>
+        <p class="lens">The law</p>
+        <p>Is this allowed? Which risk level does the use fall into, and what do the AI Act, data protection, employment and consumer law require?</p>
+      </div>
+      <div class="pane">
+        <p class="who">The Person Affected</p>
+        <p class="lens">Ethics</p>
+        <p>An employee or customer who will live with the result. Will they know AI was involved, understand the outcome and be able to challenge it?</p>
+      </div>
+      <div class="pane">
+        <p class="who">The Front Page</p>
+        <p class="lens">Trust</p>
+        <p>A journalist, an investor or your own staff. If this decision were reported tomorrow, could the board defend it in one paragraph?</p>
+      </div>
+    </div>
+
+    <h3>How it works</h3>
+    <ol class="steps">
+      <li><b>Read the board paper</b> for each item. It was written by the project’s sponsor, so it is not neutral.</li>
+      <li><b>Classify the risk.</b> Choose the AI Act risk level you think the use falls into. You will see the reference answer straight away.</li>
+      <li><b>Decide.</b> Approve, approve with conditions, send back or reject. The three observers react to your decision.</li>
+      <li><b>Write one line for the minutes</b>: the reason for your decision or the condition you would attach. You can paste it into the chat.</li>
+      <li><b>Review your minutes</b> at the end, answer three reflection questions and print them or save them as a PDF.</li>
+    </ol>
+    <p class="muted">About 15 minutes. Nothing is graded. You can change any answer at any time, and your answers stay in this browser unless you print them and send them on.</p>
+
+    <div class="codecard">
+      <div>
+        <div class="lbl">Your anonymous code</div>
+        <div class="code" id="code-intro"></div>
+      </div>
+      <p>This code identifies your printout instead of your name. If you send your minutes to your lecturer, they can be discussed without anyone knowing who wrote them.</p>
+    </div>
+
+    <div class="navrow">
+      <span></span>
+      <button class="btn red" type="button" data-go="pulse">Start with item 1</button>
+    </div>
+  </section>
+
+  <!-- ITEMS are rendered here -->
+  <div id="items"></div>
+
+  <!-- RISK LEVELS (reference) -->
+  <section class="view" id="v-risk" data-view="risk">
+    <h2>Risk levels under the AI Act</h2>
+    <p class="muted">A reference you can consult at any time. It describes the four levels; deciding which one fits each proposal is up to you.</p>
+    <div class="fig">
+      <p class="ftitle">The AI Act sorts uses into four levels of risk</p>
+      <p class="fsub">The higher the impact on health, safety and fundamental rights, the heavier the duties.</p>
+      <div class="levels">
+        <div class="band l1"><b>Unacceptable</b><span>Art. 5</span></div>
+        <div class="lcard l1"><div class="lh"><b>Prohibited since February 2025</b><span class="badge">€35M or 7 %</span></div>
+          <p><b>Unacceptable risk:</b> a small number of AI uses are prohibited because their potential harm is considered incompatible with EU values and fundamental rights.</p></div>
+        <div class="band l2"><b>High risk</b><span>Art. 6 · Annex III</span></div>
+        <div class="lcard l2"><div class="lh"><b>Full regime from December 2027</b><span class="badge">€15M or 3 %</span></div>
+          <p><b>High risk:</b> some uses are permitted but subject to stronger requirements because they can significantly affect people, for example in employment, education, credit or essential services.</p></div>
+        <div class="band l3"><b>Transparency</b><span>Art. 50</span></div>
+        <div class="lcard l3"><div class="lh"><b>Applies since August 2026</b><span class="badge">€15M or 3 %</span></div>
+          <p><b>Transparency risk:</b> some systems can be used, but people must be informed in specific situations, such as when they interact with certain AI systems or encounter AI-generated or manipulated content.</p></div>
+        <div class="band l4"><b>Minimal risk</b><span>Art. 95 · voluntary codes</span></div>
+        <div class="lcard l4"><div class="lh"><b>Voluntary codes of conduct</b><span class="badge">No AI Act fine</span></div>
+          <p><b>Minimal or no risk:</b> many everyday AI applications face no additional mandatory requirements under the AI Act, although existing laws and voluntary good practices may still apply.</p></div>
+      </div>
+      <p class="fnote">Fines: up to the fixed amount or the share of worldwide annual turnover, whichever is higher (for SMEs, whichever is lower). General-purpose AI models follow a separate track (Chapter V). One system can sit in two levels at once.</p>
+      <div class="fbanner">The level is set by what the system is used for, not by how it works.</div>
+    </div>
+    <p class="fnote">Adapted from Figure 1a of the unit “Ethics, Regulatory Compliance and AI Governance”.</p>
+    <div class="navrow">
+      <span></span>
+      <button class="btn red" type="button" id="riskback">Back to where I was</button>
+    </div>
+  </section>
+
+  <!-- MINUTES -->
+  <section class="view" id="v-minutes" data-view="minutes">
+    <div class="print-only">
+      <p><b>Minutes of the Glass Boardroom</b> · Anonymous code: <b class="code" id="code-print"></b> · Printed on <span id="print-date"></span></p>
+    </div>
+    <h2>Your minutes</h2>
+    <p class="lead screen-only">Your decisions on today’s agenda, next to the reference answers. The reference is one defensible reading, not the only one.</p>
+    <p class="print-only">Decisions on four AI proposals for the fictional Costanova Group, next to the reference answers. The reference is one defensible reading, not the only one.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Item</th><th>Risk level</th><th>Decision</th><th>Assessment</th><th>Line for the minutes</th></tr></thead>
+        <tbody id="minutes-body"></tbody>
+      </table>
+    </div>
+
+    <div class="refl">
+      <h3>Reflection</h3>
+      <label for="r1">1. Which of the three observers was hardest to satisfy, and in which item? Why?</label>
+      <textarea id="r1"></textarea>
+      <div class="print-only printbox" id="p-r1"></div>
+      <label for="r2">2. Where did the law give you a clear answer, and where did you have to rely on your own judgment?</label>
+      <textarea id="r2"></textarea>
+      <div class="print-only printbox" id="p-r2"></div>
+      <label for="r3">3. Name one AI system in your own organization (you can describe it without naming the company) that you would like to look at through the glass. Who is watching it, and what would they see?</label>
+      <textarea id="r3"></textarea>
+      <div class="print-only printbox" id="p-r3"></div>
+    </div>
+
+    <p class="print-only record" id="record"></p>
+
+    <div class="actions">
+      <button class="btn red" type="button" id="printbtn">Print or save as PDF</button>
+      <button class="btn" type="button" id="copybtn">Copy my decisions for the chat</button>
+      <button class="btn ghost" type="button" id="resetbtn">Start again with a new code</button>
+    </div>
+    <p class="hint">The printout shows only your anonymous code (<span id="code-min"></span>), never your name.</p>
+    <p class="toast" id="toast" role="status"></p>
+    <p class="hint" id="printhint" hidden>Printing is not available in this view. Open the file directly in your browser to print it, or use “Copy my decisions”.</p>
+    <textarea id="copybox" aria-hidden="true" tabindex="-1"></textarea>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">Costanova Group and all the people, products and figures in this exercise are fictional. Legal references reflect EU and Spanish law as of November 2026, including the AI Act timeline after the 2026 reform. The structure and HTML code of this page were generated with Claude Opus 5.5 (Anthropic). All contents were authored and validated by Dr. Rodrigo Cetina Presuel, UPF Barcelona School of Management.</div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  var TIERS = [
+    { id: 'unacceptable', label: 'Unacceptable', note: 'Prohibited' },
+    { id: 'high', label: 'High', note: 'Strict obligations' },
+    { id: 'transparency', label: 'Transparency', note: 'Must tell people' },
+    { id: 'minimal', label: 'Minimal', note: 'No specific AI Act duties' }
+  ];
+  var DECISIONS = [
+    { id: 'approve', label: 'Approve', note: 'As presented' },
+    { id: 'conditions', label: 'Approve with conditions', note: 'Go ahead, with requirements' },
+    { id: 'sendback', label: 'Send back', note: 'Rework and return' },
+    { id: 'reject', label: 'Reject', note: 'Do not proceed' }
+  ];
+  var RATING = {
+    good: ['v-good', 'Defensible'],
+    work: ['v-work', 'Defensible, with work'],
+    prop: ['v-prop', 'Out of proportion'],
+    bad: ['v-bad', 'Hard to defend']
+  };
+  var STATUS = { ok: 'Satisfied', concern: 'Concerned', object: 'Objects' };
+
+  var ITEMS = [
+    {
+      id: 'pulse', n: 1, title: 'Pulse', sub: 'Emotion analytics for the call center',
+      sponsor: 'Sponsor: Chief Customer Officer',
+      paper: [
+        'Costanova’s 1,900 call center agents handle 2.4 million calls a year. Agent turnover is 38 % a year, and customer complaints about agents’ tone are rising.',
+        'Pulse, supplied by an external vendor, analyzes agents’ voices in real time and gives each agent a score for stress, empathy and engagement. The scores appear on team leaders’ dashboards and feed into the monthly performance review and the agents’ variable pay.',
+        'Pulse also detects frustration in customers’ voices and routes angry callers to senior agents.'
+      ],
+      figs: ['<b>Cost:</b> €380,000 a year', '<b>Expected:</b> 15 % fewer escalations; turnover down 4 points', '<b>Go-live:</b> February 2027'],
+      person: 'Ana, a call center agent',
+      tier: 'unacceptable', refDecision: 'reject',
+      tierNote: [
+        'Using AI to infer the emotions of people <b>in the workplace</b> is one of the practices the AI Act prohibits, except for medical or safety reasons. The prohibition has applied since February 2025, and fines for prohibited practices are the highest in the Act: up to €35 million or 7 % of worldwide annual turnover.',
+        'The customer side is different. Detecting customers’ emotions is not prohibited, but the people exposed to it must be told, and data protection law applies. One system, two risk levels: the level follows the use, not the technology.'
+      ],
+      opts: {
+        approve: { r: 'bad', s: 'You would be approving a prohibited practice. No business case changes that.',
+          reg: ['object', 'Inferring workers’ emotions has been prohibited since February 2025. It is the most heavily sanctioned category in the AI Act.'],
+          per: ['object', '“Part of my pay depends on a machine’s reading of my voice. I can’t see the score or challenge it.”'],
+          pub: ['object', '“Energy company scores call center staff on their feelings” is a story that will be retold for years.'] },
+        conditions: { r: 'bad', s: 'Conditions cannot cure a prohibition. Human review of the scores, a consent form or more transparency do not make it lawful to infer workers’ emotions.',
+          reg: ['object', 'The prohibition has no consent exception, and consent between employer and employee is rarely free in any case.'],
+          per: ['concern', '“There are safeguards on paper, but my voice is still being read and scored.”'],
+          pub: ['concern', 'It reads as a board that knew about the problem and went ahead anyway.'] },
+        sendback: { r: 'work', s: 'Defensible if the instruction is unambiguous: remove every function that scores agents and bring back only the customer-routing function, with notice to callers and a data protection assessment.',
+          reg: ['concern', 'Acceptable only if the scoring of agents is removed entirely, not redesigned or renamed.'],
+          per: ['ok', '“If nothing about my emotions is measured, I have no objection.”'],
+          pub: ['ok', 'A board that caught a problem before launch.'] },
+        reject: { r: 'good', s: 'The clearest answer. The core use is prohibited. If routing frustrated customers has value, it can come back as a separate proposal with its own assessment.',
+          reg: ['ok', 'Nothing to examine.'],
+          per: ['ok', '“Good. I’d rather be coached by a person.”'],
+          pub: ['ok', 'A decision the board can explain in one sentence.'] }
+      }
+    },
+    {
+      id: 'ladder', n: 2, title: 'Ladder', sub: 'AI ranking for internal promotions',
+      sponsor: 'Sponsor: Chief People Officer',
+      paper: [
+        'Costanova fills about 300 team leader and supervisor positions a year, 70 % of them with internal candidates. The current process is slow and depends heavily on each manager’s judgment.',
+        'Ladder ranks internal candidates using performance ratings, training completed, length of service, mobility history and attendance records, including all absences. HR managers receive a ranked shortlist of five for each vacancy; candidates outside the shortlist are not reviewed. The vendor states that the model “predicts leadership success with 82 % accuracy”.',
+        'Legal notes that the AI Act obligations for high-risk systems apply from December 2027 and proposes to deal with them closer to that date.'
+      ],
+      figs: ['<b>Cost:</b> €240,000 a year', '<b>Expected:</b> time to fill a position down from 9 to 4 weeks', '<b>Go-live:</b> March 2027, in all three countries'],
+      person: 'Javier, a field technician applying for team leader',
+      tier: 'high', refDecision: 'sendback',
+      tierNote: [
+        'AI used to make or support decisions on <b>promotion</b>, or to evaluate workers, is listed as high risk. The main obligations apply from December 2027, but that is a date to be ready by, not a reason to wait. Data protection, equality and employment law apply now.',
+        'Three points in the paper matter today. Absences include sick leave and parental leave, so using them to rank people can be discriminatory. Only the top five candidates are reviewed by a person, so for everyone else the system in effect decides alone, which data protection law restricts. And in Spain, the works council has the right to be informed of the parameters and rules of algorithms that affect working conditions and access to employment (Workers’ Statute, art. 64.4.d).'
+      ],
+      opts: {
+        approve: { r: 'bad', s: 'You would approve a ranking that uses absence records to decide promotions, with no human review below the top five.',
+          reg: ['object', 'Using sick leave and parental leave to rank candidates exposes the company to discrimination claims today, whatever the AI Act timeline says.'],
+          per: ['object', '“I wasn’t shortlisted and nobody can tell me why. My paternity leave counted against me.”'],
+          pub: ['concern', 'To the people affected, “82 % accuracy” means “wrong about one in five of us”.'] },
+        conditions: { r: 'work', s: 'Possible, if the conditions go to the core: remove absence data, have a person review all candidates, inform the works council before go-live, test results by gender and age, and give candidates a way to ask for a human review. With those changes it is no longer the system in the paper, which is why many boards would send it back instead.',
+          reg: ['concern', 'The conditions have to be met before go-live, not after.'],
+          per: ['concern', '“Better, if I’m told AI was involved and can ask a person to look at my case.”'],
+          pub: ['ok', 'Defensible, as long as the conditions are real and someone checks them.'] },
+        sendback: { r: 'good', s: 'The strongest answer. The data, the shortlist logic and the information to workers’ representatives all need rework, and the paper treats the December 2027 date as a reason to wait instead of a deadline to be ready by. Say what you want to see when it comes back.',
+          reg: ['ok', 'Using the time before December 2027 to get ready is what the transition period is for.'],
+          per: ['ok', '“Fine, as long as the new version tells me how I’m being assessed.”'],
+          pub: ['ok', 'A board that asked the right questions before anyone was affected.'] },
+        reject: { r: 'prop', s: 'A legitimate choice, but probably more than the problem requires. Supporting promotion decisions with AI is not prohibited; it is high risk, which means it can be done with the right controls. If you reject it, say what would make a future proposal acceptable.',
+          reg: ['ok', 'No objection.'],
+          per: ['concern', '“The current process isn’t necessarily fairer. My manager’s judgment has its own biases.”'],
+          pub: ['ok', 'Cautious, and easy to explain.'] }
+      }
+    },
+    {
+      id: 'clara', n: 3, title: 'Clara', sub: 'Generative AI assistant for customers',
+      sponsor: 'Sponsor: Chief Commercial Officer',
+      paper: [
+        'Customers currently wait an average of 18 minutes to reach an agent by phone. Clara is a customer service assistant for chat and telephone, built on a general-purpose AI model licensed from a large provider and customized and branded by Costanova.',
+        'On the phone, Clara speaks with a synthetic voice modeled on Marta Ruiz, the actress who has appeared in Costanova’s television advertising since 2019. Her 2019 contract grants Costanova the right to use her “image and voice in advertising”.',
+        'Clara answers queries, offers retention discounts and can switch customers to a new tariff during the call. Customers are greeted with: “Hello, I’m Clara, your Costanova assistant.”'
+      ],
+      figs: ['<b>Cost:</b> €2.2 million a year', '<b>Expected:</b> 40 % of contacts handled without an agent; €6.1 million saved a year', '<b>Go-live:</b> April 2027'],
+      person: 'Rosa, 74, a customer calling about her bill',
+      tier: 'transparency', refDecision: 'conditions',
+      tierNote: [
+        'A system that talks to people must make clear that they are dealing with AI, and synthetic audio that imitates a real person must be disclosed. These <b>transparency</b> obligations have applied since August 2026. “Your Costanova assistant” does not tell Rosa that Clara is a machine.',
+        'Because Costanova builds Clara on a licensed model and offers it under its own name, it is likely to be Clara’s <b>provider</b> under the AI Act, not only a user of someone else’s system. Other law applies too: consumer rules on contracts concluded at a distance, and, in Spain, the protection of a person’s voice, which requires the actress’s consent for this particular use (Organic Law 1/1982). An advertising contract signed in 2019 is unlikely to cover a cloned voice.'
+      ],
+      opts: {
+        approve: { r: 'bad', s: 'The disclosure is not enough, the right to use the voice is doubtful, and customers can be moved to a new contract by a machine with no confirmation.',
+          reg: ['object', '“Your Costanova assistant” does not say that Clara is an AI. That obligation already applies.'],
+          per: ['object', '“I thought I was talking to the lady from the adverts. I agreed to a new tariff without realizing it.”'],
+          pub: ['concern', 'The actress may find out from the press that her voice is answering the phones.'] },
+        conditions: { r: 'good', s: 'The best answer. Clara is not high risk, and the problems are specific and fixable: say clearly at the start of every conversation that Clara is an automated assistant, obtain the actress’s express consent for a synthetic voice or use a different voice, confirm any tariff change in writing with a right to withdraw, and make it easy to reach a person.',
+          reg: ['ok', 'The transparency and consumer rules are met if the conditions are.'],
+          per: ['ok', '“I know I’m talking to a machine, and I can ask for a person.”'],
+          pub: ['ok', 'A sensible launch.'] },
+        sendback: { r: 'work', s: 'Acceptable, but probably more than needed. The problems are clear and so are the fixes; sending it back costs months for issues that conditions can solve. If you send it back, list exactly what you expect to see.',
+          reg: ['ok', 'No objection, once the disclosure and consent issues are fixed.'],
+          per: ['concern', '“Meanwhile I still wait eighteen minutes to speak to someone.”'],
+          pub: ['ok', 'Unremarkable.'] },
+        reject: { r: 'prop', s: 'Out of proportion. Customer service assistants are allowed; they carry transparency obligations. Rejecting Clara leaves the underlying questions unanswered for the next proposal.',
+          reg: ['ok', 'No objection, and nothing gained either.'],
+          per: ['concern', '“I still wait eighteen minutes to speak to someone.”'],
+          pub: ['ok', 'Nobody notices.'] }
+      }
+    },
+    {
+      id: 'draftbox', n: 4, title: 'Draftbox', sub: 'A writing assistant for all staff',
+      sponsor: 'Sponsor: Chief Information Officer',
+      paper: [
+        'An internal survey found that 46 % of employees use free AI tools on personal accounts at least once a week, mostly to draft emails, summarize documents and translate.',
+        'IT proposes an enterprise license for a generative AI writing assistant for all 8,400 staff. The contract states that Costanova’s data will not be used to train the provider’s models, keeps the data in the EU and includes a data processing agreement. Usage rules: no customer personal data except in approved workflows; anything sent to customers is reviewed by a person; the assistant is not used for decisions about employees or customers; 45 minutes of training before access.',
+        'Legal proposes running Draftbox through the full assessment process designed for high-risk systems, which would delay the launch by nine months.'
+      ],
+      figs: ['<b>Cost:</b> €1.2 million a year', '<b>Expected:</b> about two hours a week saved per office employee', '<b>Go-live:</b> January 2027'],
+      person: 'Laura, a billing analyst who uses a free AI tool on her phone today',
+      tier: 'minimal', refDecision: 'approve',
+      tierNote: [
+        'Using a general-purpose assistant to draft, summarize and translate is <b>minimal risk</b> under the AI Act. The obligations for the underlying model fall on its provider. The real risks here are confidentiality and data protection, and the proposal already deals with them.',
+        'The risk level depends on the use, not the tool. If staff used Draftbox to screen CVs or assess customers, that use would be high risk. That is why the rule against using it for decisions about people matters.'
+      ],
+      opts: {
+        approve: { r: 'good', s: 'The best answer. The proposal is proportionate: it deals with the real risks (data, confidentiality, human review of what goes to customers) and replaces uncontrolled use of personal accounts with a governed tool. Ask for a short review in twelve months.',
+          reg: ['ok', 'The data protection basics are in place.'],
+          per: ['ok', '“I can finally use it at work without worrying.”'],
+          pub: ['ok', 'A company that manages AI sensibly.'] },
+        conditions: { r: 'good', s: 'Also reasonable, as long as the conditions are light: a named owner, a usage report after six months, a check that the rule against decisions about people is respected. Heavy conditions here would cost more than they protect.',
+          reg: ['ok', 'No objection.'],
+          per: ['ok', '“Fine, as long as it doesn’t take nine months.”'],
+          pub: ['ok', 'Unremarkable.'] },
+        sendback: { r: 'prop', s: 'Nine months of high-risk assessment for a writing tool spends governance effort where the risk is low. Meanwhile almost half of the staff keep pasting company information into free tools, with no contract and no data protection.',
+          reg: ['concern', 'The current situation, with staff using personal accounts, is the bigger data protection risk.'],
+          per: ['concern', '“I’ll keep using the free one on my phone.”'],
+          pub: ['ok', 'Nobody notices, until there is a leak.'] },
+        reject: { r: 'bad', s: 'Rejecting the tool does not stop the use. It keeps it on personal accounts, where the company has no contract, no visibility and no control.',
+          reg: ['concern', 'Staff keep using personal tools with company data, outside any contract or data protection agreement.'],
+          per: ['concern', '“Nothing changes for me, except that now it’s against the rules.”'],
+          pub: ['concern', 'The company that banned AI while its staff kept using it.'] }
+      }
+    }
+  ];
+
+  // ---------- anonymous code ----------
+  var ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  function newCode() {
+    var out = '', buf = new Uint32Array(8);
+    try { window.crypto.getRandomValues(buf); } catch (e) { for (var j = 0; j < 8; j++) buf[j] = Math.floor(Math.random() * 4294967296); }
+    for (var i = 0; i < 8; i++) { out += ALPHA[buf[i] % ALPHA.length]; if (i === 3) out += '-'; }
+    return 'GB-' + out;
+  }
+
+  // ---------- state ----------
+  var KEY = 'glass-boardroom-v3';
+  function blank() {
+    var s = { code: newCode(), items: {}, refl: { r1: '', r2: '', r3: '' }, view: 'intro' };
+    ITEMS.forEach(function (it) { s.items[it.id] = { tier: '', decision: '', note: '' }; });
+    return s;
+  }
+  var state = blank();
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (saved && saved.code) {
+      state.code = saved.code; state.view = saved.view || 'intro';
+      if (saved.refl) state.refl = Object.assign(state.refl, saved.refl);
+      ITEMS.forEach(function (it) { if (saved.items && saved.items[it.id]) state.items[it.id] = Object.assign(state.items[it.id], saved.items[it.id]); });
+    }
+  } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  save();
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+  function tierLabel(id) { var t = find(TIERS, id); return t ? t.label : 'Not answered'; }
+  function decLabel(id) { var d = find(DECISIONS, id); return d ? d.label : 'Not answered'; }
+
+  // ---------- build item views ----------
+  var holder = document.getElementById('items');
+  ITEMS.forEach(function (it, idx) {
+    var next = ITEMS[idx + 1] ? ITEMS[idx + 1].id : 'minutes';
+    var prev = idx === 0 ? 'intro' : ITEMS[idx - 1].id;
+    var sec = document.createElement('section');
+    sec.className = 'view'; sec.id = 'v-' + it.id; sec.setAttribute('data-view', it.id);
+    sec.innerHTML =
+      '<h2>Item ' + it.n + ': ' + esc(it.title) + '</h2>' +
+      '<p class="muted">' + esc(it.sub) + '</p>' +
+      '<article class="paper">' +
+        '<div class="hd"><span>Costanova Group · Board paper</span><span>Item ' + it.n + ' · For decision</span></div>' +
+        '<h4>' + esc(it.title) + ': ' + esc(it.sub) + '</h4>' +
+        '<div class="spons">' + esc(it.sponsor) + '</div>' +
+        it.paper.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') +
+        '<div class="figs">' + it.figs.map(function (f) { return '<span>' + f + '</span>'; }).join('') + '</div>' +
+      '</article>' +
+
+      '<h3>Step 1 · Risk level</h3>' +
+      '<p>Under the AI Act, which risk level does this use most likely fall into? <button type="button" class="linkbtn" data-go="risk">Consult the risk levels</button></p>' +
+      '<div class="choices" data-kind="tier">' + TIERS.map(function (t) {
+        return '<button type="button" class="choice" aria-pressed="false" data-val="' + t.id + '">' + t.label + '<small>' + t.note + '</small></button>';
+      }).join('') + '</div>' +
+      '<div class="tierfb"></div>' +
+
+      '<h3>Step 2 · Your decision</h3>' +
+      '<p>How do you vote? The person on the other side of the glass is <b>' + esc(it.person) + '</b>.</p>' +
+      '<div class="choices" data-kind="decision">' + DECISIONS.map(function (d) {
+        return '<button type="button" class="choice" aria-pressed="false" data-val="' + d.id + '">' + d.label + '<small>' + d.note + '</small></button>';
+      }).join('') + '</div>' +
+      '<p class="hint lockhint">Choose a risk level first.</p>' +
+      '<div class="decfb"></div>' +
+
+      '<h3>Step 3 · For the minutes</h3>' +
+      '<label class="muted" for="note-' + it.id + '">In one line: the reason for your decision, or the condition you would attach.</label>' +
+      '<textarea id="note-' + it.id + '" style="margin-top:8px"></textarea>' +
+
+      '<div class="navrow">' +
+        '<button class="btn ghost" type="button" data-go="' + prev + '">Back</button>' +
+        '<button class="btn" type="button" data-go="' + next + '">' + (next === 'minutes' ? 'See my minutes' : 'Next item') + '</button>' +
+      '</div>';
+    holder.appendChild(sec);
+
+    sec.querySelectorAll('.choices').forEach(function (group) {
+      group.addEventListener('click', function (e) {
+        var b = e.target.closest('.choice'); if (!b) return;
+        state.items[it.id][group.getAttribute('data-kind')] = b.getAttribute('data-val');
+        save(); renderItem(it); renderTabs(); renderMinutes();
+      });
+    });
+    var ta = sec.querySelector('#note-' + it.id);
+    ta.addEventListener('input', function () { state.items[it.id].note = ta.value; save(); renderMinutes(); });
+  });
+
+  function observer(who, lens, r) {
+    return '<div class="pane"><p class="who">' + who + '</p><p class="lens">' + lens + '</p>' +
+      '<span class="st ' + r[0] + '">' + STATUS[r[0]] + '</span><p>' + esc(r[1]) + '</p></div>';
+  }
+
+  function renderItem(it) {
+    var sec = document.getElementById('v-' + it.id);
+    var st = state.items[it.id];
+    sec.querySelector('#note-' + it.id).value = st.note || '';
+    sec.querySelectorAll('.choices').forEach(function (g) {
+      var kind = g.getAttribute('data-kind');
+      g.querySelectorAll('.choice').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-val') === st[kind])); });
+    });
+    var tf = sec.querySelector('.tierfb');
+    if (st.tier) {
+      var right = st.tier === it.tier;
+      tf.innerHTML = '<div class="feedback">' +
+        '<span class="verdict ' + (right ? 'v-good' : 'v-work') + '">' + (right ? 'Matches the reference' : 'Reference answer: ' + tierLabel(it.tier)) + '</span>' +
+        it.tierNote.map(function (p) { return '<p>' + p + '</p>'; }).join('') + '</div>';
+    } else { tf.innerHTML = ''; }
+    sec.querySelector('.choices[data-kind="decision"]').classList.toggle('locked', !st.tier);
+    sec.querySelector('.lockhint').hidden = !!st.tier;
+    var df = sec.querySelector('.decfb');
+    if (st.decision && st.tier) {
+      var o = it.opts[st.decision], rt = RATING[o.r];
+      df.innerHTML = '<div class="feedback"><span class="verdict ' + rt[0] + '">' + rt[1] + '</span>' +
+        '<p>' + esc(o.s) + '</p></div>' +
+        '<div class="glass">' +
+          observer('The Regulator', 'The law', o.reg) +
+          observer('The Person Affected', esc(it.person), o.per) +
+          observer('The Front Page', 'Trust', o.pub) +
+        '</div>';
+    } else { df.innerHTML = ''; }
+  }
+
+  // ---------- tabs & views ----------
+  var VIEWS = [{ id: 'intro', label: 'Introduction' }]
+    .concat(ITEMS.map(function (it) { return { id: it.id, label: it.n + ' · ' + it.title }; }))
+    .concat([{ id: 'minutes', label: 'Minutes' }, { id: 'risk', label: 'Risk levels (reference)' }]);
+  var tabs = document.getElementById('tabs');
+  function renderTabs() {
+    tabs.innerHTML = VIEWS.map(function (v) {
+      var isItem = !!state.items[v.id];
+      var dot = isItem ? '<span class="dot' + (state.items[v.id].decision ? ' done' : '') + '" aria-hidden="true"></span>' : '';
+      return '<button type="button" class="tab' + (v.id === 'risk' ? ' reftab' : '') + '" data-go="' + v.id + '"' + (state.view === v.id ? ' aria-current="page"' : '') + '>' + dot + esc(v.label) + '</button>';
+    }).join('');
+  }
+  var returnTo = 'intro';
+  function show(id) {
+    if (id === 'risk' && state.view !== 'risk') returnTo = state.view;
+    var back = document.getElementById('riskback');
+    var rv = find(VIEWS, returnTo);
+    back.textContent = 'Back to ' + (rv && state.items[rv.id] ? 'item ' + rv.label : (rv ? rv.label.toLowerCase() : 'the introduction'));
+    state.view = id; save();
+    document.querySelectorAll('.view').forEach(function (s) { s.classList.toggle('active', s.getAttribute('data-view') === id); });
+    renderTabs();
+    window.scrollTo(0, 0);
+  }
+  document.addEventListener('click', function (e) {
+    var g = e.target.closest('[data-go]'); if (g) show(g.getAttribute('data-go'));
+  });
+
+  document.getElementById('riskback').addEventListener('click', function () { show(returnTo === 'risk' ? 'intro' : returnTo); });
+
+  // ---------- minutes ----------
+  function renderMinutes() {
+    document.getElementById('minutes-body').innerHTML = ITEMS.map(function (it) {
+      var st = state.items[it.id];
+      var o = st.decision ? it.opts[st.decision] : null;
+      return '<tr><td><b>' + it.n + '. ' + esc(it.title) + '</b><span class="ref">' + esc(it.sub) + '</span></td>' +
+        '<td>' + tierLabel(st.tier) + '<span class="ref">Reference: ' + tierLabel(it.tier) + '</span></td>' +
+        '<td>' + decLabel(st.decision) + '<span class="ref">Reference: ' + decLabel(it.refDecision) + '</span></td>' +
+        '<td>' + (o ? RATING[o.r][1] : '—') + '</td>' +
+        '<td>' + (st.note ? esc(st.note) : '—') + '</td></tr>';
+    }).join('');
+    // one-line record for later analysis
+    var parts = ITEMS.map(function (it) {
+      var st = state.items[it.id];
+      var o = st.decision ? it.opts[st.decision] : null;
+      return it.n + ' ' + it.title + ': risk=' + (st.tier || 'none') + ' (ref ' + it.tier + '); decision=' + (st.decision || 'none') +
+        ' (ref ' + it.refDecision + '); assessment=' + (o ? RATING[o.r][1] : 'none');
+    });
+    document.getElementById('record').textContent = 'Record ' + state.code + ' | ' + parts.join(' | ');
+  }
+  ['r1', 'r2', 'r3'].forEach(function (k) {
+    var ta = document.getElementById(k);
+    ta.addEventListener('input', function () { state.refl[k] = ta.value; save(); syncPrint(); });
+  });
+
+  function showCode() {
+    ['code-intro', 'code-print', 'code-min'].forEach(function (id) { document.getElementById(id).textContent = state.code; });
+  }
+  function syncPrint() {
+    ['r1', 'r2', 'r3'].forEach(function (k) { document.getElementById('p-' + k).textContent = state.refl[k] || '—'; });
+    var d = new Date();
+    document.getElementById('print-date').textContent = d.getDate() + ' ' + ['January','February','March','April','May','June','July','August','September','October','November','December'][d.getMonth()] + ' ' + d.getFullYear();
+  }
+  function renderAll() {
+    ITEMS.forEach(renderItem);
+    ['r1', 'r2', 'r3'].forEach(function (k) { document.getElementById(k).value = state.refl[k] || ''; });
+    showCode(); renderMinutes(); syncPrint(); renderTabs();
+  }
+
+  // ---------- actions ----------
+  var toast = document.getElementById('toast');
+  function say(msg) { toast.textContent = msg; setTimeout(function () { if (toast.textContent === msg) toast.textContent = ''; }, 4000); }
+
+  var framed = false;
+  try { framed = window.self !== window.top; } catch (e) { framed = true; }
+  if (framed) { document.getElementById('printbtn').hidden = true; document.getElementById('printhint').hidden = false; }
+  document.getElementById('printbtn').addEventListener('click', function () { renderMinutes(); syncPrint(); window.print(); });
+  window.addEventListener('beforeprint', function () { renderMinutes(); syncPrint(); });
+
+  document.getElementById('copybtn').addEventListener('click', function () {
+    var lines = ['The Glass Boardroom: my decisions'];
+    ITEMS.forEach(function (it) {
+      var st = state.items[it.id];
+      lines.push(it.n + '. ' + it.title + ': ' + decLabel(st.decision) + (st.note ? '. ' + st.note : ''));
+    });
+    var text = lines.join('\n');
+    function fallback() {
+      var box = document.getElementById('copybox'); box.value = text; box.select();
+      var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+      say(ok ? 'Copied. Paste it into the chat.' : 'Copying is not available here. Type your decisions into the chat instead.');
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { say('Copied. Paste it into the chat.'); }, fallback);
+    } else { fallback(); }
+  });
+
+  var armed = false, resetBtn = document.getElementById('resetbtn');
+  resetBtn.addEventListener('click', function () {
+    if (!armed) {
+      armed = true; resetBtn.textContent = 'Click again to clear all answers';
+      setTimeout(function () { armed = false; resetBtn.textContent = 'Start again with a new code'; }, 4000);
+      return;
+    }
+    armed = false; resetBtn.textContent = 'Start again with a new code';
+    state = blank(); save(); renderAll(); show('intro');
+    say('Your answers have been cleared and a new code assigned.');
+  });
+
+  // ---------- boot ----------
+  renderAll();
+  show(find(VIEWS, state.view) ? state.view : 'intro');
+})();
+</script>
+</body>
+</html>
