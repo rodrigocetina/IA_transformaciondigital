@@ -200,20 +200,27 @@ footer { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line)
   .record { font-family: var(--f-mono); font-size: 8pt; color: #333333; border-top: 1px solid #999999; padding-top: 6px; margin-top: 14px; word-break: break-word; }
 }
 
-/* role switch */
-.roles { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+/* role and language switches */
+.switches { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 24px; margin-top: 14px; }
+.roles { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 .role { border: 1px solid var(--line); background: var(--bg); color: var(--graphite); border-radius: 4px; padding: 10px 14px; cursor: pointer; text-align: left; font: 700 14px/1.25 var(--f-sans); min-width: 0; }
 .role small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); margin-top: 2px; }
 .role:hover { border-color: var(--red); }
 .role[aria-pressed="true"] { background: var(--graphite); border-color: var(--graphite); color: #FFFFFF; }
 .role[aria-pressed="true"] small { color: #FFFFFF; opacity: .85; }
-.role:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
-.rolelabel { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 14px 0 0; }
+.langs { display: inline-flex; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; margin-top: 6px; }
+.lang { border: 0; background: var(--bg); color: var(--graphite); font: 700 13px/1 var(--f-sans); padding: 10px 14px; cursor: pointer; letter-spacing: .04em; }
+.lang + .lang { border-left: 1px solid var(--line); }
+.lang:hover { background: var(--wash); }
+.lang[aria-pressed="true"] { background: var(--red); color: #FFFFFF; }
+.role:focus-visible, .lang:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+.swlabel { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; }
 .mblock { display: none; }
 .mblock.current { display: block; }
 .mblock h3.rolehead { margin-top: 0; }
 @media print {
-  .roles, .rolelabel { display: none !important; }
+  .switches { display: none !important; }
+  .mast h1 { font-size: 20pt; }
   .mblock { display: none !important; }
   .mblock.print { display: block !important; }
   .mblock.print + .mblock.print { break-before: page; }
@@ -226,12 +233,20 @@ footer { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line)
   <div class="wrap">
     <div class="top">
       <img src="data:image/png;base64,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" alt="UPF Barcelona School of Management">
-      <p class="eyebrow">Artificial Intelligence Program for Senior Leaders · BSC AI Factory</p>
+      <p class="eyebrow" id="eyebrow"></p>
     </div>
-    <h1>The Glass Boardroom: <span id="role-name">Deployers</span></h1>
+    <h1><span id="glass-name" style="color:inherit"></span>: <span id="role-name"></span></h1>
     <p class="sub" id="role-sub"></p>
-    <p class="rolelabel" id="rolelabel">Choose your role</p>
-    <div class="roles" id="roles" role="group" aria-labelledby="rolelabel"></div>
+    <div class="switches" id="switches">
+      <div>
+        <p class="swlabel" id="rolelabel"></p>
+        <div class="roles" id="roles" role="group" aria-labelledby="rolelabel"></div>
+      </div>
+      <div>
+        <p class="swlabel" id="langlabel"></p>
+        <div class="langs" id="langs" role="group" aria-labelledby="langlabel"></div>
+      </div>
+    </div>
   </div>
 </header>
 
@@ -240,148 +255,354 @@ footer { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line)
 </nav>
 
 <main class="wrap">
-
-  <!-- INTRO -->
   <section class="view" id="v-intro" data-view="intro">
     <div class="resume" id="resume" hidden>
-      <p><b>This browser has answers saved from an earlier session</b><span id="resume-when"></span>. Do you want to continue with them, or start fresh with empty answers and a new code?</p>
+      <p id="resume-text"></p>
       <div class="row">
-        <button class="btn red" type="button" id="resume-new">Start fresh</button>
-        <button class="btn ghost" type="button" id="resume-go">Continue my earlier answers</button>
+        <button class="btn red" type="button" id="resume-new"></button>
+        <button class="btn ghost" type="button" id="resume-go"></button>
       </div>
     </div>
-
-    <h2>Before the meeting</h2>
+    <h2 id="t-introH2"></h2>
     <p class="lead" id="intro-lead"></p>
-    <p class="muted">There are two versions of this exercise. <b>Deployers</b> puts you on the board of a company that buys and uses AI. <b>Developers</b> puts you on the board of a company that builds and sells it. Switch between them with the buttons at the top; your answers for each are kept separately.</p>
-
-    <h3>The glass walls</h3>
-    <p>Imagine that the walls of this boardroom are made of glass. Three observers are watching you decide, and each of them will read your decision differently. Your job is to reach a decision you could explain to all three.</p>
+    <p class="muted" id="t-versionsNote"></p>
+    <h3 id="t-glassH3"></h3>
+    <p id="t-glassP"></p>
     <div class="panes">
-      <div class="pane">
-        <p class="who">The Regulator</p>
-        <p class="lens">The law</p>
-        <p id="obs-reg"></p>
-      </div>
-      <div class="pane">
-        <p class="who">The Person Affected</p>
-        <p class="lens">Ethics</p>
-        <p id="obs-per"></p>
-      </div>
-      <div class="pane">
-        <p class="who">The Front Page</p>
-        <p class="lens">Trust</p>
-        <p id="obs-pub"></p>
-      </div>
+      <div class="pane"><p class="who" id="t-whoReg"></p><p class="lens" id="t-lensReg"></p><p id="obs-reg"></p></div>
+      <div class="pane"><p class="who" id="t-whoPer"></p><p class="lens" id="t-lensPer"></p><p id="obs-per"></p></div>
+      <div class="pane"><p class="who" id="t-whoPub"></p><p class="lens" id="t-lensPub"></p><p id="obs-pub"></p></div>
     </div>
-
-    <h3>How it works</h3>
-    <ol class="steps">
-      <li><b>Read the board paper</b> for each item. It was written by the sponsor of the proposal, so it is not neutral.</li>
-      <li><b>Classify the risk.</b> Choose the AI Act risk level you think applies. You will see the reference answer straight away.</li>
-      <li><b>Decide.</b> Approve, approve with conditions, send back or reject. The three observers react to your decision.</li>
-      <li><b>Write one line for the minutes</b>: the reason for your decision or the condition you would attach. You can paste it into the chat.</li>
-      <li><b>Review your minutes</b> at the end, answer three reflection questions and print them or save them as a PDF.</li>
-    </ol>
-    <p class="muted">About 15 minutes per role. Nothing is graded. You can change any answer at any time, and your answers stay in this browser unless you print them and send them on.</p>
-
+    <h3 id="t-howH3"></h3>
+    <ol class="steps" id="steps"></ol>
+    <p class="muted" id="t-timeNote"></p>
     <div class="codecard">
       <div>
-        <div class="lbl">Your anonymous code</div>
+        <div class="lbl" id="t-codeLbl"></div>
         <div class="code" id="code-intro"></div>
       </div>
-      <p>This code identifies your printout instead of your name, for both roles. If you send your minutes to your lecturer, they can be discussed without anyone knowing who wrote them.</p>
+      <p id="t-codeText"></p>
     </div>
-
     <div class="navrow">
       <span></span>
-      <button class="btn red" type="button" id="startbtn">Start with item 1</button>
+      <button class="btn red" type="button" id="startbtn"></button>
     </div>
   </section>
 
-  <!-- ITEMS are rendered here -->
   <div id="items"></div>
 
-  <!-- RISK LEVELS (reference) -->
   <section class="view" id="v-risk" data-view="risk">
-    <h2>Risk levels under the AI Act</h2>
-    <p class="muted">A reference you can consult at any time. It describes the four levels; deciding which one fits each proposal is up to you.</p>
-    <div class="fig">
-      <p class="ftitle">The AI Act sorts uses into four levels of risk</p>
-      <p class="fsub">The higher the impact on health, safety and fundamental rights, the heavier the duties.</p>
-      <div class="levels">
-        <div class="band l1"><b>Unacceptable</b><span>Art. 5</span></div>
-        <div class="lcard l1"><div class="lh"><b>Prohibited since February 2025</b><span class="badge">€35M or 7 %</span></div>
-          <p><b>Unacceptable risk:</b> a small number of AI uses are prohibited because their potential harm is considered incompatible with EU values and fundamental rights.</p></div>
-        <div class="band l2"><b>High risk</b><span>Art. 6 · Annex III</span></div>
-        <div class="lcard l2"><div class="lh"><b>Full regime from December 2027</b><span class="badge">€15M or 3 %</span></div>
-          <p><b>High risk:</b> some uses are permitted but subject to stronger requirements because they can significantly affect people, for example in employment, education, credit or essential services.</p></div>
-        <div class="band l3"><b>Transparency</b><span>Art. 50</span></div>
-        <div class="lcard l3"><div class="lh"><b>Applies since August 2026</b><span class="badge">€15M or 3 %</span></div>
-          <p><b>Transparency risk:</b> some systems can be used, but people must be informed in specific situations, such as when they interact with certain AI systems or encounter AI-generated or manipulated content.</p></div>
-        <div class="band l4"><b>Minimal risk</b><span>Art. 95 · voluntary codes</span></div>
-        <div class="lcard l4"><div class="lh"><b>Voluntary codes of conduct</b><span class="badge">No AI Act fine</span></div>
-          <p><b>Minimal or no risk:</b> many everyday AI applications face no additional mandatory requirements under the AI Act, although existing laws and voluntary good practices may still apply.</p></div>
-      </div>
-      <p class="fnote">Fines: up to the fixed amount or the share of worldwide annual turnover, whichever is higher (for SMEs, whichever is lower). General-purpose AI models follow a separate track (Chapter V). One system can sit in two levels at once.</p>
-      <div class="fbanner">The level is set by what the system is used for, not by how it works.</div>
-    </div>
-    <p class="fnote">Adapted from Figure 1a of the unit “Ethics, Regulatory Compliance and AI Governance”.</p>
+    <div id="risk-body"></div>
     <div class="navrow">
       <span></span>
-      <button class="btn red" type="button" id="riskback">Back to where I was</button>
+      <button class="btn red" type="button" id="riskback"></button>
     </div>
   </section>
 
-
-  <!-- MINUTES -->
   <section class="view" id="v-minutes" data-view="minutes">
     <div class="print-only">
-      <p><b>Minutes of the Glass Boardroom</b> · Anonymous code: <b class="code" id="code-print"></b> · Printed on <span id="print-date"></span></p>
+      <p><b id="t-printHead"></b> · <span id="t-anon"></span>: <b class="code" id="code-print"></b> · <span id="t-printedOn"></span> <span id="print-date"></span></p>
     </div>
-    <h2 class="screen-only">Your minutes</h2>
-    <p class="lead screen-only">Your decisions on today’s agenda, next to the reference answers. The reference is one defensible reading, not the only one.</p>
+    <h2 class="screen-only" id="t-minH2"></h2>
+    <p class="lead screen-only" id="t-minLead"></p>
     <div id="mblocks"></div>
-
     <div class="actions">
-      <button class="btn red" type="button" id="printbtn">Print or save as PDF</button>
-      <button class="btn" type="button" id="copybtn">Copy my decisions for the chat</button>
-      <button class="btn ghost" type="button" id="resetbtn">Start again with a new code</button>
+      <button class="btn red" type="button" id="printbtn"></button>
+      <button class="btn" type="button" id="copybtn"></button>
+      <button class="btn ghost" type="button" id="resetbtn"></button>
     </div>
-    <p class="hint">The printout includes every role you have worked on, and shows only your anonymous code (<span id="code-min"></span>), never your name. “Start again” clears both roles.</p>
+    <p class="hint" id="min-hint"></p>
     <p class="toast" id="toast" role="status"></p>
-    <p class="hint" id="printhint" hidden>Printing is not available in this view. Open the file directly in your browser to print it, or use “Copy my decisions”.</p>
+    <p class="hint" id="printhint" hidden></p>
     <textarea id="copybox" aria-hidden="true" tabindex="-1"></textarea>
   </section>
 </main>
 
 <footer>
-  <div class="wrap">Costanova Group, Veltria AI and all the people, products and figures in this exercise are fictional. Legal references reflect EU and Spanish law as of November 2026, including the AI Act timeline after the 2026 reform. The structure and HTML code of this page were generated with Claude Opus 5.5 (Anthropic). All contents were authored and validated by Dr. Rodrigo Cetina Presuel, UPF Barcelona School of Management.</div>
+  <div class="wrap" id="t-footer"></div>
 </footer>
 
 <script>
 (function () {
   'use strict';
 
-  var TIERS = [
-    { id: 'unacceptable', label: 'Unacceptable', note: 'Prohibited' },
-    { id: 'high', label: 'High', note: 'Strict obligations' },
-    { id: 'transparency', label: 'Transparency', note: 'Must tell people' },
-    { id: 'minimal', label: 'Minimal', note: 'No specific AI Act duties' }
-  ];
-  var DECISIONS = [
-    { id: 'approve', label: 'Approve', note: 'As presented' },
-    { id: 'conditions', label: 'Approve with conditions', note: 'Go ahead, with requirements' },
-    { id: 'sendback', label: 'Send back', note: 'Rework and return' },
-    { id: 'reject', label: 'Reject', note: 'Do not proceed' }
-  ];
-  var RATING = {
-    good: ['v-good', 'Defensible'],
-    work: ['v-work', 'Defensible, with work'],
-    prop: ['v-prop', 'Out of proportion'],
-    bad: ['v-bad', 'Hard to defend']
+  var UI = {
+    en: {
+      htmlLang: 'en', eyebrow: 'Artificial Intelligence Program for Senior Leaders · BSC AI Factory',
+      langLabel: 'Language', chooseRole: 'Choose your role', glass: 'The Glass Boardroom',
+      tabIntro: 'Introduction', tabMinutes: 'Minutes', tabRisk: 'Risk levels (reference)',
+      resumeText: '<b>This browser has answers saved from an earlier session</b>{when}. Do you want to continue with them, or start fresh with empty answers and a new code?',
+      resumeNew: 'Start fresh', resumeGo: 'Continue my earlier answers',
+      introH2: 'Before the meeting',
+      versionsNote: 'There are two versions of this exercise. <b>Deployers</b> puts you on the board of a company that buys and uses AI. <b>Developers</b> puts you on the board of a company that builds and sells it. Switch between them with the buttons at the top; your answers for each are kept separately.',
+      glassH3: 'The glass walls',
+      glassP: 'Imagine that the walls of this boardroom are made of glass. Three observers are watching you decide, and each of them will read your decision differently. Your job is to reach a decision you could explain to all three.',
+      whoReg: 'The Regulator', lensReg: 'The law', whoPer: 'The Person Affected', lensPer: 'Ethics', whoPub: 'The Front Page', lensPub: 'Trust',
+      howH3: 'How it works',
+      steps: [
+        '<b>Read the board paper</b> for each item. It was written by the sponsor of the proposal, so it is not neutral.',
+        '<b>Classify the risk.</b> Choose the AI Act risk level you think applies. You will see the reference answer straight away.',
+        '<b>Decide.</b> Approve, approve with conditions, send back or reject. The three observers react to your decision.',
+        '<b>Write one line for the minutes</b>: the reason for your decision or the condition you would attach. You can paste it into the chat.',
+        '<b>Review your minutes</b> at the end, answer three reflection questions and print them or save them as a PDF.'
+      ],
+      timeNote: 'About 15 minutes per role. Nothing is graded. You can change any answer at any time, and your answers stay in this browser unless you print them and send them on.',
+      codeLbl: 'Your anonymous code',
+      codeText: 'This code identifies your printout instead of your name, for both roles. If you send your minutes to your lecturer, they can be discussed without anyone knowing who wrote them.',
+      startBtn: 'Start with item 1',
+      itemWord: 'Item', forDecision: 'For decision', step1: 'Step 1 · Risk level',
+      step1Q: 'Under the AI Act, which risk level does {this} most likely fall into?', consult: 'Consult the risk levels',
+      step2: 'Step 2 · Your decision', step2Q: 'How do you vote? The person on the other side of the glass is <b>{person}</b>.',
+      lockHint: 'Choose a risk level first.', step3: 'Step 3 · For the minutes',
+      step3Label: 'In one line: the reason for your decision, or the condition you would attach.',
+      back: 'Back', next: 'Next item', seeMinutes: 'See my minutes',
+      matches: 'Matches the reference', refAnswer: 'Reference answer: {x}',
+      tiers: { unacceptable: ['Unacceptable', 'Prohibited'], high: ['High', 'Strict obligations'], transparency: ['Transparency', 'Must tell people'], minimal: ['Minimal', 'No specific AI Act duties'] },
+      decisions: { approve: ['Approve', 'As presented'], conditions: ['Approve with conditions', 'Go ahead, with requirements'], sendback: ['Send back', 'Rework and return'], reject: ['Reject', 'Do not proceed'] },
+      ratings: { good: 'Defensible', work: 'Defensible, with work', prop: 'Out of proportion', bad: 'Hard to defend' },
+      status: { ok: 'Satisfied', concern: 'Concerned', object: 'Objects' },
+      risk: {
+        h2: 'Risk levels under the AI Act',
+        intro: 'A reference you can consult at any time. It describes the four levels; deciding which one fits each proposal is up to you.',
+        ftitle: 'The AI Act sorts uses into four levels of risk',
+        fsub: 'The higher the impact on health, safety and fundamental rights, the heavier the duties.',
+        bands: [['Unacceptable', 'Art. 5'], ['High risk', 'Art. 6 · Annex III'], ['Transparency', 'Art. 50'], ['Minimal risk', 'Art. 95 · voluntary codes']],
+        cards: [
+          ['Prohibited since February 2025', '€35M or 7 %', '<b>Unacceptable risk:</b> a small number of AI uses are prohibited because their potential harm is considered incompatible with EU values and fundamental rights.'],
+          ['Full regime from December 2027', '€15M or 3 %', '<b>High risk:</b> some uses are permitted but subject to stronger requirements because they can significantly affect people, for example in employment, education, credit or essential services.'],
+          ['Applies since August 2026', '€15M or 3 %', '<b>Transparency risk:</b> some systems can be used, but people must be informed in specific situations, such as when they interact with certain AI systems or encounter AI-generated or manipulated content.'],
+          ['Voluntary codes of conduct', 'No AI Act fine', '<b>Minimal or no risk:</b> many everyday AI applications face no additional mandatory requirements under the AI Act, although existing laws and voluntary good practices may still apply.']
+        ],
+        fnote: 'Fines: up to the fixed amount or the share of worldwide annual turnover, whichever is higher (for SMEs, whichever is lower). General-purpose AI models follow a separate track (Chapter V). One system can sit in two levels at once.',
+        banner: 'The level is set by what the system is used for, not by how it works.',
+        credit: 'Adapted from Figure 1a of the unit “Ethics, Regulatory Compliance and AI Governance”.'
+      },
+      backItem: 'Back to item {x}', backIntro: 'Back to the introduction', backMinutes: 'Back to the minutes',
+      printHead: 'Minutes of the Glass Boardroom', anon: 'Anonymous code', printedOn: 'Printed on',
+      minH2: 'Your minutes', minLead: 'Your decisions on today’s agenda, next to the reference answers. The reference is one defensible reading, not the only one.',
+      th: ['Item', 'Risk level', 'Decision', 'Assessment', 'Line for the minutes'],
+      ref: 'Reference: ', notAnswered: 'Not answered', reflH3: 'Reflection',
+      r1: '1. Which of the three observers was hardest to satisfy, and in which item? Why?',
+      r2: '2. Where did the law give you a clear answer, and where did you have to rely on your own judgment?',
+      printBtn: 'Print or save as PDF', copyBtn: 'Copy my decisions for the chat', resetBtn: 'Start again with a new code', resetConfirm: 'Click again to clear both roles',
+      hint: 'The printout includes every role you have worked on, and shows only your anonymous code ({code}), never your name. “Start again” clears both roles.',
+      printHint: 'Printing is not available in this view. Open the file directly in your browser to print it, or use “Copy my decisions”.',
+      copied: 'Copied. Paste it into the chat.', copyFail: 'Copying is not available here. Type your decisions into the chat instead.',
+      myDecisions: 'My decisions', and: 'and', boardMeeting: 'Board meeting of 3 December 2026',
+      footer: 'Costanova Group, Veltria AI and all the people, products and figures in this exercise are fictional. Legal references reflect EU and Spanish law as of November 2026, including the AI Act timeline after the 2026 reform. The structure and HTML code of this page were generated with Claude Opus 5.5 (Anthropic). All contents were authored and validated by Dr. Rodrigo Cetina Presuel, UPF Barcelona School of Management.',
+      months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+      dayMonth: function (d) { return d.getDate() + ' ' + this.months[d.getMonth()]; },
+      fullDate: function (d) { return this.dayMonth(d) + ' ' + d.getFullYear(); },
+      roles: {
+        deployers: {
+          label: 'Deployers', hint: 'Costanova Group buys and uses AI',
+          sub: 'Costanova Group · Board of Directors · Meeting of 3 December 2026 · Four AI proposals for decision',
+          lead: 'You sit on the board of Costanova Group, a fictional energy and telecoms retailer with 8,400 employees and 3.2 million household customers in Spain, Portugal and Italy. Costanova buys AI systems from vendors, or builds them on licensed models, and uses them in its business: in most cases it is their <b>deployer</b> under the AI Act. Four AI proposals are on today’s agenda. You will decide each one on your own.',
+          reg: 'Is this allowed? Which risk level does the use fall into, and what do the AI Act, data protection, employment and consumer law require?',
+          per: 'An employee or customer who will live with the result. Will they know AI was involved, understand the outcome and be able to challenge it?',
+          pub: 'A journalist, an investor or your own staff. If this decision were reported tomorrow, could the board defend it in one paragraph?',
+          this: 'this use', paperHead: 'Costanova Group · Board paper',
+          printDesc: 'Decisions on four AI proposals for the fictional Costanova Group, next to the reference answers. The reference is one defensible reading, not the only one.',
+          r3: '3. Name one AI system in your own organization (you can describe it without naming the company) that you would like to look at through the glass. Who is watching it, and what would they see?'
+        },
+        developers: {
+          label: 'Developers', hint: 'Veltria AI builds and sells AI',
+          sub: 'Veltria AI · Board of Directors · Meeting of 3 December 2026 · Four AI products for decision',
+          lead: 'You sit on the board of Veltria AI, a fictional Barcelona company with 420 employees that develops AI systems and sells them to around 900 business clients across Europe. Because Veltria builds these products and sells them under its own name, it is their <b>provider</b> under the AI Act. Four product decisions are on today’s agenda. You will decide each one on your own.',
+          reg: 'Is this allowed? Which risk level does the product fall into, and what must Veltria do as its provider under the AI Act, data protection and consumer law?',
+          per: 'Someone the product will be used on by Veltria’s clients. Will they know AI was involved, understand the outcome and be able to challenge it?',
+          pub: 'A journalist, an investor, a client or your own engineers. If this decision were reported tomorrow, could the board defend it in one paragraph?',
+          this: 'this product', paperHead: 'Veltria AI · Board paper',
+          printDesc: 'Decisions on four AI products for the fictional Veltria AI, next to the reference answers. The reference is one defensible reading, not the only one.',
+          r3: '3. Name one AI product that your organization develops, sells or plans to build (you can describe it without naming the company). Who is watching it through the glass, and what would they see?'
+        }
+      }
+    },
+
+    es: {
+      htmlLang: 'es', eyebrow: 'Programa de Inteligencia Artificial para Alta Dirección · BSC AI Factory',
+      langLabel: 'Idioma', chooseRole: 'Elija su papel', glass: 'La sala de reuniones transparente',
+      tabIntro: 'Introducción', tabMinutes: 'Acta', tabRisk: 'Niveles de riesgo (consulta)',
+      resumeText: '<b>Este navegador tiene respuestas guardadas de una sesión anterior</b>{when}. ¿Quiere continuar con ellas o empezar de nuevo, con las respuestas en blanco y un código nuevo?',
+      resumeNew: 'Empezar de nuevo', resumeGo: 'Continuar con mis respuestas anteriores',
+      introH2: 'Antes de la reunión',
+      versionsNote: 'Hay dos versiones de este ejercicio. <b>Responsables del despliegue</b> le sitúa en el consejo de una empresa que compra y utiliza IA. <b>Desarrolladores</b> le sitúa en el consejo de una empresa que la desarrolla y la vende. Puede cambiar entre ellas con los botones de la parte superior; sus respuestas de cada versión se guardan por separado.',
+      glassH3: 'Las paredes transparentes',
+      glassP: 'Imagine que las paredes de esta sala de reuniones son transparentes. Tres observadores le miran mientras decide, y cada uno interpretará su decisión de forma distinta. Su tarea es llegar a una decisión que pueda explicar a los tres.',
+      whoReg: 'El regulador', lensReg: 'La ley', whoPer: 'La persona afectada', lensPer: 'La ética', whoPub: 'La portada', lensPub: 'La confianza',
+      howH3: 'Cómo funciona',
+      steps: [
+        '<b>Lea el documento para el consejo</b> de cada punto. Lo ha redactado quien promueve la propuesta, así que no es neutral.',
+        '<b>Clasifique el riesgo.</b> Elija el nivel de riesgo del Reglamento de IA que crea que corresponde. Verá enseguida la respuesta de referencia.',
+        '<b>Decida.</b> Aprobar, aprobar con condiciones, devolver o rechazar. Los tres observadores reaccionan a su decisión.',
+        '<b>Escriba una línea para el acta</b>: el motivo de su decisión o la condición que añadiría. Puede pegarla en el chat.',
+        '<b>Revise su acta</b> al final, responda a tres preguntas de reflexión e imprímala o guárdela en PDF.'
+      ],
+      timeNote: 'Unos 15 minutos por versión. No se califica. Puede cambiar cualquier respuesta en cualquier momento, y sus respuestas se quedan en este navegador salvo que las imprima y las envíe.',
+      codeLbl: 'Su código anónimo',
+      codeText: 'Este código identifica su documento impreso en lugar de su nombre, en las dos versiones. Si envía su acta a su profesor, se podrá comentar sin que nadie sepa quién la escribió.',
+      startBtn: 'Empezar por el punto 1',
+      itemWord: 'Punto', forDecision: 'Para decisión', step1: 'Paso 1 · Nivel de riesgo',
+      step1Q: 'Según el Reglamento de IA, ¿en qué nivel de riesgo es más probable que encaje {this}?', consult: 'Consultar los niveles de riesgo',
+      step2: 'Paso 2 · Su decisión', step2Q: '¿Cómo vota? Al otro lado de la pared transparente está <b>{person}</b>.',
+      lockHint: 'Elija primero un nivel de riesgo.', step3: 'Paso 3 · Para el acta',
+      step3Label: 'En una línea: el motivo de su decisión o la condición que añadiría.',
+      back: 'Atrás', next: 'Siguiente punto', seeMinutes: 'Ver mi acta',
+      matches: 'Coincide con la referencia', refAnswer: 'Respuesta de referencia: {x}',
+      tiers: { unacceptable: ['Inaceptable', 'Prohibido'], high: ['Alto', 'Obligaciones estrictas'], transparency: ['Transparencia', 'Hay que informar'], minimal: ['Mínimo', 'Sin obligaciones específicas del Reglamento'] },
+      decisions: { approve: ['Aprobar', 'Tal como se presenta'], conditions: ['Aprobar con condiciones', 'Adelante, con requisitos'], sendback: ['Devolver', 'Revisar y volver a presentar'], reject: ['Rechazar', 'No seguir adelante'] },
+      ratings: { good: 'Defendible', work: 'Defendible, con trabajo', prop: 'Desproporcionado', bad: 'Difícil de defender' },
+      status: { ok: 'Conforme', concern: 'Preocupado', object: 'Se opone' },
+      risk: {
+        h2: 'Niveles de riesgo en el Reglamento de IA',
+        intro: 'Una referencia que puede consultar en cualquier momento. Describe los cuatro niveles; decidir cuál corresponde a cada propuesta le toca a usted.',
+        ftitle: 'El Reglamento de IA clasifica los usos en cuatro niveles de riesgo',
+        fsub: 'Cuanto mayor es el impacto en la salud, la seguridad y los derechos fundamentales, más exigentes son las obligaciones.',
+        bands: [['Inaceptable', 'Art. 5'], ['Alto riesgo', 'Art. 6 · Anexo III'], ['Transparencia', 'Art. 50'], ['Riesgo mínimo', 'Art. 95 · códigos voluntarios']],
+        cards: [
+          ['Prohibido desde febrero de 2025', '35 M€ o 7 %', '<b>Riesgo inaceptable:</b> un número reducido de usos de la IA están prohibidos porque se considera que su daño potencial es incompatible con los valores de la UE y los derechos fundamentales.'],
+          ['Régimen completo desde diciembre de 2027', '15 M€ o 3 %', '<b>Alto riesgo:</b> algunos usos están permitidos, pero sujetos a requisitos más estrictos porque pueden afectar de forma significativa a las personas, por ejemplo en el empleo, la educación, el crédito o los servicios esenciales.'],
+          ['Se aplica desde agosto de 2026', '15 M€ o 3 %', '<b>Riesgo de transparencia:</b> algunos sistemas pueden utilizarse, pero hay que informar a las personas en situaciones concretas, como cuando interactúan con determinados sistemas de IA o se encuentran con contenido generado o manipulado por IA.'],
+          ['Códigos de conducta voluntarios', 'Sin multa del Reglamento', '<b>Riesgo mínimo o nulo:</b> muchas aplicaciones cotidianas de la IA no tienen requisitos obligatorios adicionales en virtud del Reglamento de IA, aunque pueden seguir aplicándose otras leyes y buenas prácticas voluntarias.']
+        ],
+        fnote: 'Multas: hasta el importe fijo o el porcentaje del volumen de negocios mundial anual, la cantidad que sea mayor (para las pymes, la que sea menor). Los modelos de IA de uso general siguen una vía aparte (capítulo V). Un mismo sistema puede estar en dos niveles a la vez.',
+        banner: 'El nivel lo determina el uso que se da al sistema, no cómo funciona.',
+        credit: 'Adaptado de la figura 1a de la unidad «Ética, cumplimiento normativo y gobernanza de la IA».'
+      },
+      backItem: 'Volver al punto {x}', backIntro: 'Volver a la introducción', backMinutes: 'Volver al acta',
+      printHead: 'Acta de la sala de reuniones transparente', anon: 'Código anónimo', printedOn: 'Impreso el',
+      minH2: 'Su acta', minLead: 'Sus decisiones sobre el orden del día, junto a las respuestas de referencia. La referencia es una lectura defendible, no la única.',
+      th: ['Punto', 'Nivel de riesgo', 'Decisión', 'Valoración', 'Línea para el acta'],
+      ref: 'Referencia: ', notAnswered: 'Sin responder', reflH3: 'Reflexión',
+      r1: '1. ¿Cuál de los tres observadores fue el más difícil de convencer, y en qué punto? ¿Por qué?',
+      r2: '2. ¿Dónde le dio la ley una respuesta clara y dónde tuvo que confiar en su propio criterio?',
+      printBtn: 'Imprimir o guardar en PDF', copyBtn: 'Copiar mis decisiones para el chat', resetBtn: 'Empezar de nuevo con un código nuevo', resetConfirm: 'Pulse otra vez para borrar las dos versiones',
+      hint: 'El documento impreso incluye todas las versiones que haya trabajado y solo muestra su código anónimo ({code}), nunca su nombre. «Empezar de nuevo» borra las dos versiones.',
+      printHint: 'La impresión no está disponible en esta vista. Abra el archivo directamente en su navegador para imprimirlo, o use «Copiar mis decisiones».',
+      copied: 'Copiado. Péguelo en el chat.', copyFail: 'No se puede copiar aquí. Escriba sus decisiones en el chat.',
+      myDecisions: 'Mis decisiones', and: 'y', boardMeeting: 'Reunión del consejo del 3 de diciembre de 2026',
+      footer: 'Costanova Group, Veltria AI y todas las personas, productos y cifras de este ejercicio son ficticios. Las referencias legales reflejan el Derecho de la UE y español a noviembre de 2026, incluido el calendario del Reglamento de IA tras la reforma de 2026. La estructura y el código HTML de esta página se generaron con Claude Opus 5.5 (Anthropic). Todos los contenidos son obra del Dr. Rodrigo Cetina Presuel, UPF Barcelona School of Management, que los ha validado.',
+      months: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
+      dayMonth: function (d) { return d.getDate() + ' de ' + this.months[d.getMonth()]; },
+      fullDate: function (d) { return this.dayMonth(d) + ' de ' + d.getFullYear(); },
+      roles: {
+        deployers: {
+          label: 'Responsables del despliegue', hint: 'Costanova Group compra y utiliza IA',
+          sub: 'Costanova Group · Consejo de administración · Reunión del 3 de diciembre de 2026 · Cuatro propuestas de IA para decidir',
+          lead: 'Usted es consejero o consejera de Costanova Group, una empresa ficticia de comercialización de energía y telecomunicaciones con 8.400 empleados y 3,2 millones de clientes domésticos en España, Portugal e Italia. Costanova compra sistemas de IA a proveedores, o los construye sobre modelos con licencia, y los utiliza en su actividad: en la mayoría de los casos es su <b>responsable del despliegue</b> según el Reglamento de IA. Hay cuatro propuestas de IA en el orden del día. Decidirá cada una por su cuenta.',
+          reg: '¿Está permitido? ¿En qué nivel de riesgo encaja el uso y qué exigen el Reglamento de IA y la normativa de protección de datos, laboral y de consumo?',
+          per: 'Un empleado o un cliente que vivirá con el resultado. ¿Sabrá que intervino la IA, entenderá el resultado y podrá impugnarlo?',
+          pub: 'Un periodista, un inversor o su propia plantilla. Si esta decisión se publicara mañana, ¿podría el consejo defenderla en un párrafo?',
+          this: 'este uso', paperHead: 'Costanova Group · Documento para el consejo',
+          printDesc: 'Decisiones sobre cuatro propuestas de IA de la empresa ficticia Costanova Group, junto a las respuestas de referencia. La referencia es una lectura defendible, no la única.',
+          r3: '3. Mencione un sistema de IA de su propia organización (puede describirlo sin nombrar la empresa) que le gustaría mirar a través de la pared transparente. ¿Quién lo observa y qué vería?'
+        },
+        developers: {
+          label: 'Desarrolladores', hint: 'Veltria AI desarrolla y vende IA',
+          sub: 'Veltria AI · Consejo de administración · Reunión del 3 de diciembre de 2026 · Cuatro productos de IA para decidir',
+          lead: 'Usted es consejero o consejera de Veltria AI, una empresa ficticia de Barcelona con 420 empleados que desarrolla sistemas de IA y los vende a unos 900 clientes empresariales en toda Europa. Como Veltria construye estos productos y los vende con su propio nombre, es su <b>proveedor</b> según el Reglamento de IA. Hay cuatro decisiones sobre productos en el orden del día. Decidirá cada una por su cuenta.',
+          reg: '¿Está permitido? ¿En qué nivel de riesgo encaja el producto y qué debe hacer Veltria como proveedor según el Reglamento de IA y la normativa de protección de datos y de consumo?',
+          per: 'Alguien sobre quien los clientes de Veltria usarán el producto. ¿Sabrá que intervino la IA, entenderá el resultado y podrá impugnarlo?',
+          pub: 'Un periodista, un inversor, un cliente o sus propios ingenieros. Si esta decisión se publicara mañana, ¿podría el consejo defenderla en un párrafo?',
+          this: 'este producto', paperHead: 'Veltria AI · Documento para el consejo',
+          printDesc: 'Decisiones sobre cuatro productos de IA de la empresa ficticia Veltria AI, junto a las respuestas de referencia. La referencia es una lectura defendible, no la única.',
+          r3: '3. Mencione un producto de IA que su organización desarrolle, venda o tenga previsto crear (puede describirlo sin nombrar la empresa). ¿Quién lo observa a través de la pared transparente y qué vería?'
+        }
+      }
+    },
+
+    ca: {
+      htmlLang: 'ca', eyebrow: 'Programa d’Intel·ligència Artificial per a l’Alta Direcció · BSC AI Factory',
+      langLabel: 'Idioma', chooseRole: 'Triï el seu paper', glass: 'La sala de reunions transparent',
+      tabIntro: 'Introducció', tabMinutes: 'Acta', tabRisk: 'Nivells de risc (consulta)',
+      resumeText: '<b>Aquest navegador té respostes desades d’una sessió anterior</b>{when}. Vol continuar-hi o començar de nou, amb les respostes en blanc i un codi nou?',
+      resumeNew: 'Començar de nou', resumeGo: 'Continuar amb les meves respostes anteriors',
+      introH2: 'Abans de la reunió',
+      versionsNote: 'Hi ha dues versions d’aquest exercici. <b>Responsables del desplegament</b> el situa al consell d’una empresa que compra i utilitza IA. <b>Desenvolupadors</b> el situa al consell d’una empresa que la desenvolupa i la ven. Pot canviar entre totes dues amb els botons de la part superior; les seves respostes de cada versió es desen per separat.',
+      glassH3: 'Les parets transparents',
+      glassP: 'Imagini que les parets d’aquesta sala de reunions són transparents. Tres observadors el miren mentre decideix, i cadascun interpretarà la seva decisió de manera diferent. La seva tasca és arribar a una decisió que pugui explicar a tots tres.',
+      whoReg: 'El regulador', lensReg: 'La llei', whoPer: 'La persona afectada', lensPer: 'L’ètica', whoPub: 'La portada', lensPub: 'La confiança',
+      howH3: 'Com funciona',
+      steps: [
+        '<b>Llegeixi el document per al consell</b> de cada punt. L’ha redactat qui promou la proposta, així que no és neutral.',
+        '<b>Classifiqui el risc.</b> Triï el nivell de risc del Reglament d’IA que cregui que correspon. Veurà de seguida la resposta de referència.',
+        '<b>Decideixi.</b> Aprovar, aprovar amb condicions, retornar o rebutjar. Els tres observadors reaccionen a la seva decisió.',
+        '<b>Escrigui una línia per a l’acta</b>: el motiu de la seva decisió o la condició que hi afegiria. La pot enganxar al xat.',
+        '<b>Revisi la seva acta</b> al final, respongui tres preguntes de reflexió i imprimeixi-la o desi-la en PDF.'
+      ],
+      timeNote: 'Uns 15 minuts per versió. No es qualifica. Pot canviar qualsevol resposta en qualsevol moment, i les seves respostes es queden en aquest navegador llevat que les imprimeixi i les enviï.',
+      codeLbl: 'El seu codi anònim',
+      codeText: 'Aquest codi identifica el seu document imprès en lloc del seu nom, a les dues versions. Si envia la seva acta al seu professor, es podrà comentar sense que ningú sàpiga qui la va escriure.',
+      startBtn: 'Començar pel punt 1',
+      itemWord: 'Punt', forDecision: 'Per decidir', step1: 'Pas 1 · Nivell de risc',
+      step1Q: 'Segons el Reglament d’IA, en quin nivell de risc és més probable que encaixi {this}?', consult: 'Consultar els nivells de risc',
+      step2: 'Pas 2 · La seva decisió', step2Q: 'Com vota? A l’altra banda de la paret transparent hi ha <b>{person}</b>.',
+      lockHint: 'Triï primer un nivell de risc.', step3: 'Pas 3 · Per a l’acta',
+      step3Label: 'En una línia: el motiu de la seva decisió o la condició que hi afegiria.',
+      back: 'Enrere', next: 'Punt següent', seeMinutes: 'Veure la meva acta',
+      matches: 'Coincideix amb la referència', refAnswer: 'Resposta de referència: {x}',
+      tiers: { unacceptable: ['Inacceptable', 'Prohibit'], high: ['Alt', 'Obligacions estrictes'], transparency: ['Transparència', 'Cal informar'], minimal: ['Mínim', 'Sense obligacions específiques del Reglament'] },
+      decisions: { approve: ['Aprovar', 'Tal com es presenta'], conditions: ['Aprovar amb condicions', 'Endavant, amb requisits'], sendback: ['Retornar', 'Revisar i tornar a presentar'], reject: ['Rebutjar', 'No tirar endavant'] },
+      ratings: { good: 'Defensable', work: 'Defensable, amb feina', prop: 'Desproporcionat', bad: 'Difícil de defensar' },
+      status: { ok: 'Conforme', concern: 'Preocupat', object: 'S’hi oposa' },
+      risk: {
+        h2: 'Nivells de risc del Reglament d’IA',
+        intro: 'Una referència que pot consultar en qualsevol moment. Descriu els quatre nivells; decidir quin correspon a cada proposta és cosa seva.',
+        ftitle: 'El Reglament d’IA classifica els usos en quatre nivells de risc',
+        fsub: 'Com més gran és l’impacte en la salut, la seguretat i els drets fonamentals, més exigents són les obligacions.',
+        bands: [['Inacceptable', 'Art. 5'], ['Alt risc', 'Art. 6 · Annex III'], ['Transparència', 'Art. 50'], ['Risc mínim', 'Art. 95 · codis voluntaris']],
+        cards: [
+          ['Prohibit des del febrer de 2025', '35 M€ o 7 %', '<b>Risc inacceptable:</b> un nombre reduït d’usos de la IA estan prohibits perquè es considera que el seu dany potencial és incompatible amb els valors de la UE i els drets fonamentals.'],
+          ['Règim complet des del desembre de 2027', '15 M€ o 3 %', '<b>Alt risc:</b> alguns usos estan permesos, però subjectes a requisits més estrictes perquè poden afectar de manera significativa les persones, per exemple en l’ocupació, l’educació, el crèdit o els serveis essencials.'],
+          ['S’aplica des de l’agost de 2026', '15 M€ o 3 %', '<b>Risc de transparència:</b> alguns sistemes es poden fer servir, però cal informar les persones en situacions concretes, com quan interactuen amb determinats sistemes d’IA o es troben amb contingut generat o manipulat per IA.'],
+          ['Codis de conducta voluntaris', 'Sense multa del Reglament', '<b>Risc mínim o nul:</b> moltes aplicacions quotidianes de la IA no tenen requisits obligatoris addicionals en virtut del Reglament d’IA, tot i que s’hi poden continuar aplicant altres lleis i bones pràctiques voluntàries.']
+        ],
+        fnote: 'Multes: fins a l’import fix o el percentatge del volum de negoci mundial anual, la quantitat més alta (per a les pimes, la més baixa). Els models d’IA d’ús general segueixen una via a part (capítol V). Un mateix sistema pot estar en dos nivells alhora.',
+        banner: 'El nivell el determina l’ús que es fa del sistema, no com funciona.',
+        credit: 'Adaptat de la figura 1a de la unitat «Ètica, compliment normatiu i governança de la IA».'
+      },
+      backItem: 'Tornar al punt {x}', backIntro: 'Tornar a la introducció', backMinutes: 'Tornar a l’acta',
+      printHead: 'Acta de la sala de reunions transparent', anon: 'Codi anònim', printedOn: 'Imprès el',
+      minH2: 'La seva acta', minLead: 'Les seves decisions sobre l’ordre del dia, al costat de les respostes de referència. La referència és una lectura defensable, no l’única.',
+      th: ['Punt', 'Nivell de risc', 'Decisió', 'Valoració', 'Línia per a l’acta'],
+      ref: 'Referència: ', notAnswered: 'Sense resposta', reflH3: 'Reflexió',
+      r1: '1. Quin dels tres observadors va ser el més difícil de convèncer, i en quin punt? Per què?',
+      r2: '2. On li va donar la llei una resposta clara i on va haver de confiar en el seu propi criteri?',
+      printBtn: 'Imprimir o desar en PDF', copyBtn: 'Copiar les meves decisions per al xat', resetBtn: 'Començar de nou amb un codi nou', resetConfirm: 'Premi un altre cop per esborrar les dues versions',
+      hint: 'El document imprès inclou totes les versions que hagi treballat i només mostra el seu codi anònim ({code}), mai el seu nom. «Començar de nou» esborra les dues versions.',
+      printHint: 'La impressió no està disponible en aquesta vista. Obri el fitxer directament al navegador per imprimir-lo, o faci servir «Copiar les meves decisions».',
+      copied: 'Copiat. Enganxi-ho al xat.', copyFail: 'Aquí no es pot copiar. Escrigui les seves decisions al xat.',
+      myDecisions: 'Les meves decisions', and: 'i', boardMeeting: 'Reunió del consell del 3 de desembre de 2026',
+      footer: 'Costanova Group, Veltria AI i totes les persones, productes i xifres d’aquest exercici són ficticis. Les referències legals reflecteixen el dret de la UE i espanyol a novembre de 2026, inclòs el calendari del Reglament d’IA després de la reforma de 2026. L’estructura i el codi HTML d’aquesta pàgina es van generar amb Claude Opus 5.5 (Anthropic). Tots els continguts són obra del Dr. Rodrigo Cetina Presuel, UPF Barcelona School of Management, que els ha validat.',
+      months: ['gener', 'febrer', 'març', 'abril', 'maig', 'juny', 'juliol', 'agost', 'setembre', 'octubre', 'novembre', 'desembre'],
+      dayMonth: function (d) { var m = this.months[d.getMonth()]; return d.getDate() + (/^[aeiou]/.test(m) ? ' d’' : ' de ') + m; },
+      fullDate: function (d) { return this.dayMonth(d) + ' de ' + d.getFullYear(); },
+      roles: {
+        deployers: {
+          label: 'Responsables del desplegament', hint: 'Costanova Group compra i utilitza IA',
+          sub: 'Costanova Group · Consell d’administració · Reunió del 3 de desembre de 2026 · Quatre propostes d’IA per decidir',
+          lead: 'Vostè és conseller o consellera de Costanova Group, una empresa fictícia de comercialització d’energia i telecomunicacions amb 8.400 empleats i 3,2 milions de clients domèstics a Espanya, Portugal i Itàlia. Costanova compra sistemes d’IA a proveïdors, o els construeix sobre models amb llicència, i els fa servir en la seva activitat: en la majoria dels casos n’és el <b>responsable del desplegament</b> segons el Reglament d’IA. Hi ha quatre propostes d’IA a l’ordre del dia. Decidirà cadascuna pel seu compte.',
+          reg: 'Està permès? En quin nivell de risc encaixa l’ús i què exigeixen el Reglament d’IA i la normativa de protecció de dades, laboral i de consum?',
+          per: 'Un empleat o un client que viurà amb el resultat. Sabrà que hi va intervenir la IA, entendrà el resultat i el podrà impugnar?',
+          pub: 'Un periodista, un inversor o la seva pròpia plantilla. Si aquesta decisió es publiqués demà, el consell la podria defensar en un paràgraf?',
+          this: 'aquest ús', paperHead: 'Costanova Group · Document per al consell',
+          printDesc: 'Decisions sobre quatre propostes d’IA de l’empresa fictícia Costanova Group, al costat de les respostes de referència. La referència és una lectura defensable, no l’única.',
+          r3: '3. Esmenti un sistema d’IA de la seva pròpia organització (el pot descriure sense dir el nom de l’empresa) que li agradaria mirar a través de la paret transparent. Qui l’observa i què hi veuria?'
+        },
+        developers: {
+          label: 'Desenvolupadors', hint: 'Veltria AI desenvolupa i ven IA',
+          sub: 'Veltria AI · Consell d’administració · Reunió del 3 de desembre de 2026 · Quatre productes d’IA per decidir',
+          lead: 'Vostè és conseller o consellera de Veltria AI, una empresa fictícia de Barcelona amb 420 empleats que desenvolupa sistemes d’IA i els ven a uns 900 clients empresarials de tot Europa. Com que Veltria construeix aquests productes i els ven amb el seu propi nom, n’és el <b>proveïdor</b> segons el Reglament d’IA. Hi ha quatre decisions sobre productes a l’ordre del dia. Decidirà cadascuna pel seu compte.',
+          reg: 'Està permès? En quin nivell de risc encaixa el producte i què ha de fer Veltria com a proveïdor segons el Reglament d’IA i la normativa de protecció de dades i de consum?',
+          per: 'Algú sobre qui els clients de Veltria faran servir el producte. Sabrà que hi va intervenir la IA, entendrà el resultat i el podrà impugnar?',
+          pub: 'Un periodista, un inversor, un client o els seus propis enginyers. Si aquesta decisió es publiqués demà, el consell la podria defensar en un paràgraf?',
+          this: 'aquest producte', paperHead: 'Veltria AI · Document per al consell',
+          printDesc: 'Decisions sobre quatre productes d’IA de l’empresa fictícia Veltria AI, al costat de les respostes de referència. La referència és una lectura defensable, no l’única.',
+          r3: '3. Esmenti un producte d’IA que la seva organització desenvolupi, vengui o tingui previst crear (el pot descriure sense dir el nom de l’empresa). Qui l’observa a través de la paret transparent i què hi veuria?'
+        }
+      }
+    }
   };
-  var STATUS = { ok: 'Satisfied', concern: 'Concerned', object: 'Objects' };
 
   var DEP_ITEMS = [
     {
@@ -663,35 +884,16 @@ footer { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line)
   ];
 
 
-  var ROLES = {
-    deployers: {
-      label: 'Deployers', company: 'Costanova Group', hint: 'Costanova Group buys and uses AI',
-      sub: 'Costanova Group · Board of Directors · Meeting of 3 December 2026 · Four AI proposals for decision',
-      lead: 'You sit on the board of Costanova Group, a fictional energy and telecoms retailer with 8,400 employees and 3.2 million household customers in Spain, Portugal and Italy. Costanova buys AI systems from vendors, or builds them on licensed models, and uses them in its business: in most cases it is their <b>deployer</b> under the AI Act. Four AI proposals are on today’s agenda. You will decide each one on your own.',
-      reg: 'Is this allowed? Which risk level does the use fall into, and what do the AI Act, data protection, employment and consumer law require?',
-      per: 'An employee or customer who will live with the result. Will they know AI was involved, understand the outcome and be able to challenge it?',
-      pub: 'A journalist, an investor or your own staff. If this decision were reported tomorrow, could the board defend it in one paragraph?',
-      noun: 'use', paperHead: 'Costanova Group · Board paper',
-      printDesc: 'Decisions on four AI proposals for the fictional Costanova Group, next to the reference answers. The reference is one defensible reading, not the only one.',
-      r3: '3. Name one AI system in your own organization (you can describe it without naming the company) that you would like to look at through the glass. Who is watching it, and what would they see?',
-      items: DEP_ITEMS
-    },
-    developers: {
-      label: 'Developers', company: 'Veltria AI', hint: 'Veltria AI builds and sells AI',
-      sub: 'Veltria AI · Board of Directors · Meeting of 3 December 2026 · Four AI products for decision',
-      lead: 'You sit on the board of Veltria AI, a fictional Barcelona company with 420 employees that develops AI systems and sells them to around 900 business clients across Europe. Because Veltria builds these products and sells them under its own name, it is their <b>provider</b> under the AI Act. Four product decisions are on today’s agenda. You will decide each one on your own.',
-      reg: 'Is this allowed? Which risk level does the product fall into, and what must Veltria do as its provider under the AI Act, data protection and consumer law?',
-      per: 'Someone the product will be used on by Veltria’s clients. Will they know AI was involved, understand the outcome and be able to challenge it?',
-      pub: 'A journalist, an investor, a client or your own engineers. If this decision were reported tomorrow, could the board defend it in one paragraph?',
-      noun: 'product', paperHead: 'Veltria AI · Board paper',
-      printDesc: 'Decisions on four AI products for the fictional Veltria AI, next to the reference answers. The reference is one defensible reading, not the only one.',
-      r3: '3. Name one AI product that your organization develops, sells or plans to build (you can describe it without naming the company). Who is watching it through the glass, and what would they see?',
-      items: DEV_ITEMS
-    }
-  };
+  var ITEMS_I18N = {"es": {"pulse": {"sub": "Análisis de emociones para el centro de atención telefónica", "sponsor": "Promotor: director de Clientes", "paper": ["Los 1.900 agentes del centro de atención telefónica de Costanova atienden 2,4 millones de llamadas al año. La rotación de agentes es del 38 % anual y aumentan las quejas de clientes sobre el tono de los agentes.", "Pulse, suministrado por un proveedor externo, analiza en tiempo real la voz de los agentes y asigna a cada uno una puntuación de estrés, empatía e implicación. Las puntuaciones aparecen en los paneles de los jefes de equipo y se incorporan a la evaluación mensual del desempeño y a la retribución variable de los agentes.", "Pulse también detecta la frustración en la voz de los clientes y deriva las llamadas de clientes enfadados a agentes sénior."], "figs": ["<b>Coste:</b> 380.000 € al año", "<b>Previsión:</b> un 15 % menos de escalados; rotación 4 puntos más baja", "<b>Puesta en marcha:</b> febrero de 2027"], "person": "Ana, agente del centro de atención telefónica", "tierNote": ["Utilizar la IA para inferir las emociones de las personas <b>en el lugar de trabajo</b> es una de las prácticas que prohíbe el Reglamento de IA, salvo por motivos médicos o de seguridad. La prohibición se aplica desde febrero de 2025, y las multas por prácticas prohibidas son las más altas del Reglamento: hasta 35 millones de euros o el 7 % del volumen de negocios mundial anual.", "La parte de los clientes es distinta. Detectar las emociones de los clientes no está prohibido, pero hay que informar a las personas expuestas y se aplica la normativa de protección de datos. Un mismo sistema, dos niveles de riesgo: el nivel lo marca el uso, no la tecnología."], "opts": {"approve": {"s": "Estaría aprobando una práctica prohibida. Ningún argumento de negocio cambia eso.", "reg": "Inferir las emociones de los trabajadores está prohibido desde febrero de 2025. Es la categoría más sancionada del Reglamento de IA.", "per": "«Parte de mi sueldo depende de cómo interpreta una máquina mi voz. No puedo ver la puntuación ni impugnarla».", "pub": "«Una energética puntúa los sentimientos de su plantilla de atención telefónica» es una noticia que se recordará durante años."}, "conditions": {"s": "Las condiciones no pueden subsanar una prohibición. Revisar las puntuaciones por una persona, un formulario de consentimiento o más transparencia no convierten en lícito inferir las emociones de los trabajadores.", "reg": "La prohibición no admite excepción por consentimiento, y en todo caso el consentimiento entre empresa y trabajador rara vez es libre.", "per": "«Hay garantías sobre el papel, pero mi voz se sigue analizando y puntuando».", "pub": "Parece un consejo que conocía el problema y siguió adelante de todos modos."}, "sendback": {"s": "Defendible si la instrucción es inequívoca: eliminar todas las funciones que puntúan a los agentes y volver a presentar solo la derivación de clientes, con aviso a quienes llaman y una evaluación de protección de datos.", "reg": "Aceptable solo si la puntuación de los agentes se elimina por completo, no si se rediseña o se le cambia el nombre.", "per": "«Si no se mide nada de mis emociones, no tengo ninguna objeción».", "pub": "Un consejo que detectó un problema antes del lanzamiento."}, "reject": {"s": "La respuesta más clara. El uso principal está prohibido. Si derivar a los clientes frustrados aporta valor, puede volver como una propuesta separada, con su propia evaluación.", "reg": "No hay nada que examinar.", "per": "«Bien. Prefiero que me oriente una persona».", "pub": "Una decisión que el consejo puede explicar en una frase."}}}, "ladder": {"sub": "Clasificación con IA para promociones internas", "sponsor": "Promotor: director de Personas", "paper": ["Costanova cubre unos 300 puestos de jefe de equipo y supervisor al año, el 70 % con candidatos internos. El proceso actual es lento y depende mucho del criterio de cada responsable.", "Ladder clasifica a los candidatos internos a partir de las evaluaciones del desempeño, la formación realizada, la antigüedad, el historial de movilidad y los registros de asistencia, incluidas todas las ausencias. Los responsables de Recursos Humanos reciben para cada vacante una lista ordenada de cinco candidatos; los que quedan fuera de esa lista no se revisan. El proveedor afirma que el modelo «predice el éxito como líder con un 82 % de precisión».", "La asesoría jurídica señala que las obligaciones del Reglamento de IA para los sistemas de alto riesgo se aplican a partir de diciembre de 2027 y propone ocuparse de ellas cuando se acerque esa fecha."], "figs": ["<b>Coste:</b> 240.000 € al año", "<b>Previsión:</b> el tiempo para cubrir un puesto baja de 9 a 4 semanas", "<b>Puesta en marcha:</b> marzo de 2027, en los tres países"], "person": "Javier, técnico de campo que se presenta a jefe de equipo", "tierNote": ["La IA que se utiliza para tomar o apoyar decisiones sobre <b>promociones</b>, o para evaluar a trabajadores, figura en la lista de alto riesgo. Las obligaciones principales se aplican desde diciembre de 2027, pero esa es la fecha en la que hay que estar preparado, no un motivo para esperar. La normativa de protección de datos, de igualdad y laboral se aplica ya.", "Hay tres aspectos del documento que importan hoy. Las ausencias incluyen bajas por enfermedad y permisos por nacimiento y cuidado, de modo que usarlas para clasificar a las personas puede ser discriminatorio. Una persona solo revisa a los cinco primeros candidatos, así que para todos los demás el sistema decide en la práctica por sí solo, algo que la normativa de protección de datos restringe. Y en España, el comité de empresa tiene derecho a ser informado de los parámetros y reglas de los algoritmos que afectan a las condiciones de trabajo y al acceso al empleo (Estatuto de los Trabajadores, art. 64.4.d)."], "opts": {"approve": {"s": "Aprobaría una clasificación que usa los registros de ausencias para decidir promociones, sin revisión humana por debajo de los cinco primeros.", "reg": "Usar las bajas por enfermedad y los permisos por nacimiento para clasificar a los candidatos expone a la empresa a reclamaciones por discriminación ya hoy, diga lo que diga el calendario del Reglamento de IA.", "per": "«No entré en la lista y nadie sabe decirme por qué. Mi permiso de paternidad contó en mi contra».", "pub": "Para las personas afectadas, «un 82 % de precisión» significa «se equivoca con uno de cada cinco de nosotros»."}, "conditions": {"s": "Es posible, si las condiciones van al fondo: eliminar los datos de ausencias, que una persona revise a todos los candidatos, informar al comité de empresa antes de la puesta en marcha, analizar los resultados por sexo y edad y dar a los candidatos una vía para pedir una revisión humana. Con esos cambios ya no es el sistema del documento, y por eso muchos consejos preferirían devolverlo.", "reg": "Las condiciones tienen que cumplirse antes de la puesta en marcha, no después.", "per": "«Mejor, si me dicen que intervino la IA y puedo pedir que una persona revise mi caso».", "pub": "Defendible, siempre que las condiciones sean reales y alguien las compruebe."}, "sendback": {"s": "La respuesta más sólida. Hay que rehacer los datos, la lógica de la lista corta y la información a los representantes de los trabajadores, y el documento trata la fecha de diciembre de 2027 como un motivo para esperar en lugar de un plazo para estar preparado. Indique qué quiere ver cuando vuelva.", "reg": "Aprovechar el tiempo hasta diciembre de 2027 para prepararse es justamente para lo que sirve el periodo transitorio.", "per": "«De acuerdo, siempre que la nueva versión me explique cómo se me evalúa».", "pub": "Un consejo que hizo las preguntas adecuadas antes de que nadie se viera afectado."}, "reject": {"s": "Una opción legítima, pero probablemente más de lo que el problema exige. Apoyar las decisiones de promoción con IA no está prohibido; es de alto riesgo, lo que significa que puede hacerse con los controles adecuados. Si lo rechaza, indique qué haría aceptable una propuesta futura.", "reg": "Ninguna objeción.", "per": "«El proceso actual no es necesariamente más justo. El criterio de mi responsable también tiene sus sesgos».", "pub": "Prudente y fácil de explicar."}}}, "clara": {"sub": "Asistente de IA generativa para clientes", "sponsor": "Promotor: director comercial", "paper": ["Hoy los clientes esperan una media de 18 minutos para hablar con un agente por teléfono. Clara es un asistente de atención al cliente por chat y por teléfono, construido sobre un modelo de IA de uso general que Costanova utiliza bajo licencia de un gran proveedor, adaptado y comercializado con la marca de Costanova.", "Por teléfono, Clara habla con una voz sintética creada a partir de la de Marta Ruiz, la actriz que aparece en los anuncios de televisión de Costanova desde 2019. Su contrato de 2019 concede a Costanova el derecho a usar su «imagen y voz en publicidad».", "Clara responde consultas, ofrece descuentos de retención y puede cambiar a los clientes a una nueva tarifa durante la llamada. El saludo es: «Hola, soy Clara, tu asistente de Costanova»."], "figs": ["<b>Coste:</b> 2,2 millones de euros al año", "<b>Previsión:</b> el 40 % de los contactos atendidos sin agente; 6,1 millones de euros de ahorro anual", "<b>Puesta en marcha:</b> abril de 2027"], "person": "Rosa, de 74 años, una clienta que llama por su factura", "tierNote": ["Un sistema que conversa con personas debe dejar claro que están tratando con una IA, y el audio sintético que imita a una persona real debe identificarse como tal. Estas obligaciones de <b>transparencia</b> se aplican desde agosto de 2026. «Tu asistente de Costanova» no le dice a Rosa que Clara es una máquina.", "Como Costanova construye Clara sobre un modelo bajo licencia y lo ofrece con su propio nombre, es probable que sea el <b>proveedor</b> de Clara según el Reglamento de IA, y no solo quien utiliza el sistema de otro. También se aplican otras normas: las de consumo sobre contratos celebrados a distancia y, en España, la protección de la voz de una persona, que exige el consentimiento de la actriz para este uso concreto (Ley Orgánica 1/1982). Es poco probable que un contrato publicitario firmado en 2019 cubra una voz clonada."], "opts": {"approve": {"s": "El aviso no basta, el derecho a usar la voz es dudoso y una máquina puede cambiar a los clientes de contrato sin ninguna confirmación.", "reg": "«Tu asistente de Costanova» no dice que Clara sea una IA. Esa obligación ya se aplica.", "per": "«Creía que hablaba con la señora de los anuncios. Acepté una tarifa nueva sin darme cuenta».", "pub": "Puede que la actriz se entere por la prensa de que su voz atiende el teléfono."}, "conditions": {"s": "La mejor respuesta. Clara no es de alto riesgo y los problemas son concretos y tienen solución: decir con claridad al inicio de cada conversación que Clara es un asistente automático, obtener el consentimiento expreso de la actriz para una voz sintética o usar otra voz, confirmar por escrito cualquier cambio de tarifa con derecho de desistimiento y facilitar el paso a una persona.", "reg": "Si se cumplen las condiciones, se cumplen las normas de transparencia y de consumo.", "per": "«Sé que hablo con una máquina y puedo pedir que me atienda una persona».", "pub": "Un lanzamiento sensato."}, "sendback": {"s": "Aceptable, pero probablemente más de lo necesario. Los problemas están claros y las soluciones también; devolverlo cuesta meses por cuestiones que las condiciones pueden resolver. Si lo devuelve, detalle qué espera ver.", "reg": "Ninguna objeción, una vez resueltas las cuestiones del aviso y del consentimiento.", "per": "«Mientras tanto, sigo esperando dieciocho minutos para hablar con alguien».", "pub": "Nada destacable."}, "reject": {"s": "Desproporcionado. Los asistentes de atención al cliente están permitidos; conllevan obligaciones de transparencia. Rechazar Clara deja sin responder las preguntas de fondo para la próxima propuesta.", "reg": "Ninguna objeción, pero tampoco se gana nada.", "per": "«Sigo esperando dieciocho minutos para hablar con alguien».", "pub": "Nadie se da cuenta."}}}, "draftbox": {"sub": "Un asistente de redacción para toda la plantilla", "sponsor": "Promotor: director de Sistemas de Información", "paper": ["Una encuesta interna muestra que el 46 % de los empleados usa herramientas gratuitas de IA con cuentas personales al menos una vez por semana, sobre todo para redactar correos, resumir documentos y traducir.", "Sistemas propone una licencia corporativa de un asistente de redacción con IA generativa para los 8.400 empleados. El contrato establece que los datos de Costanova no se usarán para entrenar los modelos del proveedor, los mantiene en la UE e incluye un contrato de encargo del tratamiento de datos. Normas de uso: ningún dato personal de clientes salvo en flujos de trabajo aprobados; todo lo que se envía a clientes lo revisa una persona; el asistente no se usa para decisiones sobre empleados o clientes; 45 minutos de formación antes de tener acceso.", "La asesoría jurídica propone someter Draftbox al proceso completo de evaluación pensado para sistemas de alto riesgo, lo que aplazaría el lanzamiento nueve meses."], "figs": ["<b>Coste:</b> 1,2 millones de euros al año", "<b>Previsión:</b> unas dos horas semanales ahorradas por empleado de oficina", "<b>Puesta en marcha:</b> enero de 2027"], "person": "Laura, analista de facturación que hoy usa una herramienta gratuita de IA en su móvil", "tierNote": ["Usar un asistente de uso general para redactar, resumir y traducir es de <b>riesgo mínimo</b> según el Reglamento de IA. Las obligaciones sobre el modelo subyacente recaen en su proveedor. Los riesgos reales aquí son la confidencialidad y la protección de datos, y la propuesta ya se ocupa de ellos.", "El nivel de riesgo depende del uso, no de la herramienta. Si la plantilla usara Draftbox para filtrar currículos o evaluar a clientes, ese uso sería de alto riesgo. Por eso importa la norma que prohíbe usarlo para decisiones sobre personas."], "opts": {"approve": {"s": "La mejor respuesta. La propuesta es proporcionada: se ocupa de los riesgos reales (datos, confidencialidad, revisión humana de lo que llega a los clientes) y sustituye el uso descontrolado de cuentas personales por una herramienta con reglas. Pida una breve revisión dentro de doce meses.", "reg": "Las bases de la protección de datos están cubiertas.", "per": "«Por fin puedo usarlo en el trabajo sin preocuparme».", "pub": "Una empresa que gestiona la IA con sensatez."}, "conditions": {"s": "También razonable, siempre que las condiciones sean ligeras: un responsable con nombre, un informe de uso a los seis meses y una comprobación de que se respeta la norma de no usarlo para decisiones sobre personas. Aquí, unas condiciones pesadas costarían más de lo que protegen.", "reg": "Ninguna objeción.", "per": "«De acuerdo, siempre que no tarde nueve meses».", "pub": "Nada destacable."}, "sendback": {"s": "Nueve meses de evaluación de alto riesgo para una herramienta de redacción gastan el esfuerzo de gobernanza donde el riesgo es bajo. Mientras tanto, casi la mitad de la plantilla sigue pegando información de la empresa en herramientas gratuitas, sin contrato ni protección de datos.", "reg": "La situación actual, con la plantilla usando cuentas personales, es el mayor riesgo para la protección de datos.", "per": "«Seguiré usando la gratuita en el móvil».", "pub": "Nadie se da cuenta, hasta que hay una filtración."}, "reject": {"s": "Rechazar la herramienta no detiene su uso. Lo mantiene en cuentas personales, donde la empresa no tiene contrato, ni visibilidad, ni control.", "reg": "La plantilla sigue usando herramientas personales con datos de la empresa, fuera de cualquier contrato o acuerdo de protección de datos.", "per": "«Para mí no cambia nada, salvo que ahora va contra las normas».", "pub": "La empresa que prohibió la IA mientras su plantilla la seguía usando."}}}, "persona": {"sub": "Vídeo y voz sintéticos para agencias de marketing", "sponsor": "Promotor: director de Producto", "paper": ["Persona Studio permite a las agencias de marketing crear vídeos realistas de una persona diciendo cualquier guion en 30 idiomas, a partir de cinco minutos de vídeo y voz grabados. Un piloto con 12 agencias tuvo una buena acogida.", "Cada vídeo lleva una marca digital invisible que lo identifica como generado por IA. A las agencias no les gusta porque algunas plataformas etiquetan los vídeos marcados como «contenido de IA», así que la versión Premium ofrecerá una «exportación limpia» sin la marca, por 1.900 € al mes.", "Los usuarios suben las grabaciones de la persona que quieren reproducir. Las condiciones de uso dicen que deben contar con el permiso de esa persona. Veltria no lo comprueba."], "figs": ["<b>Coste de desarrollo:</b> 3,1 millones de euros", "<b>Previsión:</b> 9 millones de euros de ingresos anuales en 2028, el 40 % de Premium", "<b>Lanzamiento:</b> febrero de 2027"], "person": "Jordi, actor de doblaje cuyas grabaciones ya tiene una agencia", "tierNote": ["Una herramienta que genera vídeo y voz realistas no está prohibida ni es de alto riesgo en sí misma. Conlleva obligaciones de <b>transparencia</b>, que se aplican desde agosto de 2026. Como <b>proveedor</b>, Veltria debe garantizar que lo que genera la herramienta esté marcado en un formato legible por máquina y pueda detectarse como generado artificialmente. A su vez, las agencias que la usan deben informar a su público de las ultrafalsificaciones (deepfakes).", "Una «exportación limpia» vendida como función premium elimina justo lo que la ley exige garantizar al proveedor. Fuera del Reglamento de IA, usar la imagen y la voz de alguien sin su consentimiento vulnera la normativa de protección de datos y, en España, la protección de la propia imagen y la voz (Ley Orgánica 1/1982). Una cláusula en las condiciones de uso no impide que ocurra."], "opts": {"approve": {"s": "Estaría vendiendo la eliminación de una marca que la ley obliga a garantizar al proveedor, en una herramienta capaz de reproducir a cualquiera cuyas grabaciones tenga alguien.", "reg": "Eliminar la marca anula una obligación del proveedor que ya se aplica. Venderlo como función premium hace difícil alegar que fue un descuido.", "per": "«Una agencia puede hacerme decir cualquier cosa, en cualquier idioma, y nadie sabrá que no soy yo».", "pub": "«Empresa de IA cobra un extra por ocultar que sus vídeos son falsos» se escribe sola."}, "conditions": {"s": "La mejor respuesta. El producto es legítimo y los problemas son concretos: eliminar la exportación limpia, comprobar que la persona reproducida ha dado su consentimiento (por ejemplo, con una declaración de consentimiento grabada por esa persona) y habilitar una vía rápida para denunciar y retirar los usos indebidos.", "reg": "Si la marca se mantiene en todos los resultados, se cumple la obligación del proveedor.", "per": "«Si necesitan mi consentimiento grabado, puedo decidir y cobrar por ello».", "pub": "Un lanzamiento responsable en un mercado delicado."}, "sendback": {"s": "Defendible. Las correcciones están claras, pero eliminar la exportación limpia cambia el plan de negocio de Premium, así que algunos consejos querrían ver las cifras revisadas antes de aprobarlo. Indique con precisión qué tiene que cambiar.", "reg": "Ninguna objeción, siempre que la marca se mantenga en todos los resultados.", "per": "«De acuerdo, siempre que el consentimiento esté incorporado cuando vuelva».", "pub": "Nada que contar."}, "reject": {"s": "Desproporcionado. Las herramientas de contenido sintético son lícitas con garantías de transparencia, y los problemas de este caso tienen solución. Rechazar el producto deja el mercado a competidores con menos escrúpulos.", "reg": "Ninguna objeción.", "per": "«Otras herramientas harán lo mismo, sin comprobar ningún consentimiento».", "pub": "Prudente y fácil de explicar."}}}, "sift": {"sub": "Software de selección de currículos para empresas", "sponsor": "Promotor: consejero delegado", "paper": ["Sift lee las candidaturas y ordena a los candidatos de cada vacante. Se venderá a empresas, empezando por 40 compañías de logística y distribución que han firmado cartas de intención.", "El modelo se entrenó con 1,2 millones de decisiones de contratación pasadas, cedidas por el mayor cliente de Veltria, un grupo logístico, entre 2015 y 2023. En ese periodo, el 81 % de las personas que contrató para puestos de supervisor eran hombres.", "La asesoría jurídica señala que las normas del Reglamento de IA para los sistemas de alto riesgo se aplican desde diciembre de 2027, y que un sistema introducido en el mercado antes de esa fecha podría no tener que cumplirlas salvo que después se modifique de forma significativa. Por eso el documento propone lanzarlo en marzo de 2027. El contrato tipo establece que «el cliente es el único responsable del cumplimiento de toda la normativa aplicable, incluido el Reglamento de IA»."], "figs": ["<b>Coste de desarrollo:</b> 4,6 millones de euros", "<b>Previsión:</b> 14 millones de euros de ingresos anuales en 2029", "<b>Lanzamiento:</b> marzo de 2027"], "person": "Samira, que se presenta a un puesto de supervisora de almacén en uno de los clientes", "tierNote": ["La IA que se utiliza para contratar o seleccionar personas, en particular para filtrar candidaturas y evaluar a candidatos, figura en la lista de <b>alto riesgo</b>. El proveedor soporta las obligaciones más exigentes: un sistema de gestión de riesgos, datos de entrenamiento pertinentes, representativos y examinados para detectar sesgos, documentación técnica, registros, instrucciones de uso, un diseño que permita la supervisión humana, una evaluación de la conformidad y el registro antes de introducir el producto en el mercado.", "Hay tres aspectos del documento que importan. Un modelo entrenado con decisiones de contratación en un 81 % masculinas tenderá a reproducir ese patrón, y la normativa de igualdad y de protección de datos se aplica ya. Lanzar antes para quedar fuera de las normas es frágil: un modelo de selección hay que volver a entrenarlo, y un cambio significativo lo hace entrar en el régimen, mientras que los clientes necesitarán la documentación del proveedor para cumplir sus propias obligaciones desde diciembre de 2027. Y un contrato no puede trasladar a los clientes las obligaciones legales del proveedor."], "opts": {"approve": {"s": "Lanzaría un producto de selección entrenado con datos sesgados, programado para quedar fuera de las normas y con un contrato que traslada el riesgo legal a los clientes.", "reg": "Las obligaciones del proveedor siguen siendo del proveedor, diga lo que diga el contrato. Y una selección sesgada vulnera ya hoy la normativa de igualdad.", "per": "«Un sistema entrenado sobre todo con hombres me puso abajo en la lista. Ni la empresa ni el proveedor saben decirme por qué».", "pub": "La noticia es: «Una empresa de IA adelantó el lanzamiento de su herramienta de selección para esquivar las normas europeas»."}, "conditions": {"s": "Solo es posible si las condiciones van al fondo: volver a entrenar el modelo y analizar sus sesgos por sexo y edad, desarrollar la documentación y las funciones de supervisión que exigen las normas de alto riesgo, eliminar la cláusula que traslada la responsabilidad a los clientes y lanzarlo cuando ese trabajo esté hecho, no para adelantarse a una fecha. Si se cumplen del todo, esas condiciones suponen otro plan de lanzamiento.", "reg": "Aceptable si las condiciones se cumplen antes del lanzamiento, no si se prometen para más adelante.", "per": "«Mejor, si la empresa puede explicar mi posición en la lista y una persona revisa mi candidatura».", "pub": "Defendible si las condiciones son reales."}, "sendback": {"s": "La respuesta más sólida. Hay que rehacer los datos, el calendario de lanzamiento y el contrato, y el documento trata las normas de alto riesgo como algo que esquivar en lugar de algo que incorporar. Construir el producto conforme a los requisitos desde ahora es también lo que permitirá venderlo a clientes que estarán obligados a cumplirlos.", "reg": "Un proveedor que se prepara para las normas antes de introducir el producto en el mercado.", "per": "«De acuerdo, si la versión que vuelva se ha probado con personas como yo».", "pub": "Un consejo que decidió hacerlo bien."}, "reject": {"s": "Una opción legítima, pero probablemente más de lo necesario. El software de selección es lícito como producto de alto riesgo con los controles adecuados, y hay 40 clientes esperando. Si lo rechaza, indique qué necesitaría una versión conforme.", "reg": "Ninguna objeción.", "per": "«Las empresas comprarán otra herramienta de selección, quizá peor».", "pub": "Prudente y fácil de explicar."}}}, "facegraph": {"sub": "Un conjunto de datos faciales más amplio para la verificación de identidad", "sponsor": "Promotor: director de Tecnología", "paper": ["El producto de verificación de identidad de Veltria lo usan 60 bancos y fintech para comparar el selfi de un cliente con su documento de identidad. Su tasa de error con personas de piel más oscura es cuatro veces mayor que con personas de piel más clara, y dos clientes se han quejado.", "El equipo de ciencia de datos propone crear un conjunto de entrenamiento más amplio y diverso recopilando de forma automática unos 30 millones de imágenes faciales disponibles públicamente en redes sociales y sitios web, un proceso conocido como extracción masiva o scraping. Las imágenes se usarían para mejorar el modelo de reconocimiento facial y se conservarían para versiones futuras.", "El equipo sostiene que es la forma más rápida de hacer el producto más justo y que las imágenes ya son públicas."], "figs": ["<b>Coste:</b> 600.000 €", "<b>Previsión:</b> brecha de error cerrada en seis meses; dos clientes retenidos", "<b>Inicio:</b> enero de 2027"], "person": "Lucía, cuyas fotos aparecen en la web pública de un club deportivo", "tierNote": ["Crear o ampliar bases de datos de reconocimiento facial mediante la <b>extracción no selectiva</b> de imágenes faciales de internet o de circuitos cerrados de televisión es una de las prácticas que prohíbe el Reglamento de IA. La prohibición se aplica desde febrero de 2025, y las multas son las más altas del Reglamento: hasta 35 millones de euros o el 7 % del volumen de negocios mundial anual.", "Los rostros usados para identificar a personas son datos biométricos, que la normativa de protección de datos protege de forma especial, y las autoridades de protección de datos de varios países europeos ya han multado a una empresa por crear así una base de datos de rostros. Un objetivo justo no hace lícito el método. El problema del sesgo es real y hay que resolverlo con datos obtenidos con consentimiento o con licencia para este fin."], "opts": {"approve": {"s": "Estaría aprobando una práctica prohibida para resolver un problema real. El objetivo es correcto; el método no está disponible.", "reg": "La extracción no selectiva para crear o ampliar bases de datos faciales está prohibida desde febrero de 2025.", "per": "«Recogieron y guardaron mis fotos sin preguntarme, para entrenar un sistema que nunca acepté».", "pub": "Los casos anteriores de extracción masiva de rostros acabaron en multas y prohibiciones en toda Europa."}, "conditions": {"s": "Las condiciones no pueden subsanar una prohibición. Anonimizar, borrar las imágenes tras el entrenamiento o limitar las fuentes no cambia que la base de datos se cree mediante extracción no selectiva.", "reg": "La prohibición se aplica al método, sean cuales sean las garantías que vengan después.", "per": "«Borrar mis fotos después no cambia que me las quitaran».", "pub": "Un consejo que lo sabía y siguió adelante con garantías sobre el papel."}, "sendback": {"s": "Defendible si la instrucción es inequívoca: abandonar la extracción masiva y volver con una forma lícita de cerrar la brecha de error, como conjuntos de datos con licencia, datos obtenidos con consentimiento o pruebas específicas con clientes.", "reg": "Aceptable solo si la extracción masiva queda descartada por completo.", "per": "«Si piden permiso a la gente y pagan por los datos, no tengo ningún problema».", "pub": "Un consejo que se tomó en serio el problema del sesgo, y también la ley."}, "reject": {"s": "La respuesta más clara sobre la propuesta que tiene delante. Rechace el plan de extracción masiva y pida un plan separado para cerrar la brecha de error con datos lícitos, porque el problema del sesgo no desaparece.", "reg": "No hay nada que examinar.", "per": "«Bien. Mi cara no es materia prima».", "pub": "Una decisión que el consejo puede explicar en una frase."}}}, "flowcast": {"sub": "Previsión de demanda para cadenas de supermercados", "sponsor": "Promotor: director comercial", "paper": ["Flowcast predice la demanda de cada producto en cada tienda y propone pedidos de existencias. Solo usa datos de ventas, existencias, meteorología y calendario; no trata datos personales. Los responsables de tienda pueden aceptar o modificar cada pedido propuesto.", "En un piloto con dos cadenas de supermercados, el desperdicio de alimentos bajó un 18 % y las roturas de existencias un 25 %.", "Cumplimiento normativo propone tratar Flowcast como un sistema de alto riesgo «por si acaso»: una evaluación completa de la conformidad, una auditoría externa y la validación por una persona de cada línea de pedido, lo que aplazaría el lanzamiento ocho meses y añadiría 700.000 € de costes."], "figs": ["<b>Coste de desarrollo:</b> 1,4 millones de euros", "<b>Previsión:</b> 5 millones de euros de ingresos anuales en 2028", "<b>Lanzamiento:</b> enero de 2027"], "person": "Pere, responsable de una tienda que hoy hace los pedidos", "tierNote": ["La previsión de demanda y la optimización de existencias son de <b>riesgo mínimo</b> según el Reglamento de IA: no figuran en la lista de usos de alto riesgo ni interactúan con personas de un modo que obligue a informarlas. No hay obligaciones específicas del Reglamento, aunque la empresa puede adherirse a códigos de conducta voluntarios y aplicar buenas prácticas.", "El nivel de riesgo lo marca el uso. Tratar un producto de riesgo mínimo como de alto riesgo no lo hace más seguro; gasta dinero y tiempo donde el riesgo es bajo y puede restar atención a productos como Sift y FaceGraph, donde el riesgo es alto."], "opts": {"approve": {"s": "La mejor respuesta. El producto es de bajo riesgo, no usa datos personales y deja la decisión final a los responsables de tienda. Las buenas prácticas (documentación clara para los clientes, seguimiento de la calidad de las previsiones) son suficientes.", "reg": "Este uso no tiene obligaciones del Reglamento de IA.", "per": "«Sigo controlando los pedidos y recibo mejores propuestas».", "pub": "Una empresa que dedica su esfuerzo de cumplimiento a lo que importa."}, "conditions": {"s": "También razonable, siempre que las condiciones sean ligeras: un responsable de producto con nombre, documentación para los clientes y una revisión de la calidad de las previsiones a los seis meses. Aquí, unas condiciones pesadas costarían más de lo que protegen.", "reg": "Ninguna objeción.", "per": "«De acuerdo, siempre que llegue este año».", "pub": "Nada destacable."}, "sendback": {"s": "Ocho meses y 700.000 € de procedimientos de alto riesgo para una herramienta de previsión de existencias gastan el esfuerzo de gobernanza donde el riesgo es bajo. Además, validar cada línea de pedido eliminaría buena parte del valor del producto.", "reg": "Ninguna objeción, pero tampoco se gana nada.", "per": "«Validar miles de líneas de pedido a la semana no es supervisión, es firmar sin mirar».", "pub": "Nadie se da cuenta, salvo los competidores que lanzaron antes."}, "reject": {"s": "Rechazar un producto útil y de bajo riesgo por motivos de cumplimiento trata cualquier sistema de IA como peligroso. Eso hace más difícil tomarse en serio los riesgos reales cuando lleguen.", "reg": "Ninguna objeción.", "per": "«Volvemos a las hojas de cálculo».", "pub": "Una empresa de IA que teme a su producto menos arriesgado."}}}}, "ca": {"pulse": {"sub": "Anàlisi d’emocions per al centre d’atenció telefònica", "sponsor": "Promotor: director de Clients", "paper": ["Els 1.900 agents del centre d’atenció telefònica de Costanova atenen 2,4 milions de trucades l’any. La rotació d’agents és del 38 % anual i augmenten les queixes de clients sobre el to dels agents.", "Pulse, subministrat per un proveïdor extern, analitza en temps real la veu dels agents i assigna a cadascun una puntuació d’estrès, empatia i implicació. Les puntuacions apareixen als taulers dels caps d’equip i s’incorporen a l’avaluació mensual de l’acompliment i a la retribució variable dels agents.", "Pulse també detecta la frustració a la veu dels clients i deriva les trucades de clients enfadats a agents sèniors."], "figs": ["<b>Cost:</b> 380.000 € l’any", "<b>Previsió:</b> un 15 % menys d’escalats; rotació 4 punts més baixa", "<b>Posada en marxa:</b> febrer de 2027"], "person": "Ana, agent del centre d’atenció telefònica", "tierNote": ["Fer servir la IA per inferir les emocions de les persones <b>al lloc de feina</b> és una de les pràctiques que prohibeix el Reglament d’IA, llevat de motius mèdics o de seguretat. La prohibició s’aplica des del febrer de 2025, i les multes per pràctiques prohibides són les més altes del Reglament: fins a 35 milions d’euros o el 7 % del volum de negoci mundial anual.", "La part dels clients és diferent. Detectar les emocions dels clients no està prohibit, però cal informar les persones exposades i s’aplica la normativa de protecció de dades. Un mateix sistema, dos nivells de risc: el nivell el marca l’ús, no la tecnologia."], "opts": {"approve": {"s": "Estaria aprovant una pràctica prohibida. Cap argument de negoci no ho canvia.", "reg": "Inferir les emocions dels treballadors està prohibit des del febrer de 2025. És la categoria més sancionada del Reglament d’IA.", "per": "«Part del meu sou depèn de com interpreta una màquina la meva veu. No puc veure la puntuació ni impugnar-la».", "pub": "«Una energètica puntua els sentiments del seu personal d’atenció telefònica» és una notícia que es recordarà durant anys."}, "conditions": {"s": "Les condicions no poden esmenar una prohibició. Que una persona revisi les puntuacions, un formulari de consentiment o més transparència no fan lícit inferir les emocions dels treballadors.", "reg": "La prohibició no admet cap excepció per consentiment, i en tot cas el consentiment entre empresa i treballador rarament és lliure.", "per": "«Hi ha garanties sobre el paper, però la meva veu es continua analitzant i puntuant».", "pub": "Sembla un consell que coneixia el problema i va tirar endavant igualment."}, "sendback": {"s": "Defensable si la instrucció és inequívoca: eliminar totes les funcions que puntuen els agents i tornar a presentar només la derivació de clients, amb avís a qui truca i una avaluació de protecció de dades.", "reg": "Acceptable només si la puntuació dels agents s’elimina del tot, no si es redissenya o se li canvia el nom.", "per": "«Si no es mesura res de les meves emocions, no hi tinc cap objecció».", "pub": "Un consell que va detectar un problema abans del llançament."}, "reject": {"s": "La resposta més clara. L’ús principal està prohibit. Si derivar els clients frustrats aporta valor, pot tornar com una proposta separada, amb la seva pròpia avaluació.", "reg": "No hi ha res a examinar.", "per": "«Bé. M’estimo més que m’orienti una persona».", "pub": "Una decisió que el consell pot explicar en una frase."}}}, "ladder": {"sub": "Classificació amb IA per a promocions internes", "sponsor": "Promotor: director de Persones", "paper": ["Costanova cobreix uns 300 llocs de cap d’equip i supervisor l’any, el 70 % amb candidats interns. El procés actual és lent i depèn molt del criteri de cada responsable.", "Ladder classifica els candidats interns a partir de les avaluacions de l’acompliment, la formació feta, l’antiguitat, l’historial de mobilitat i els registres d’assistència, incloses totes les absències. Els responsables de Recursos Humans reben per a cada vacant una llista ordenada de cinc candidats; els que queden fora d’aquesta llista no es revisen. El proveïdor afirma que el model «prediu l’èxit com a líder amb un 82 % de precisió».", "L’assessoria jurídica assenyala que les obligacions del Reglament d’IA per als sistemes d’alt risc s’apliquen a partir del desembre de 2027 i proposa ocupar-se’n quan s’acosti aquesta data."], "figs": ["<b>Cost:</b> 240.000 € l’any", "<b>Previsió:</b> el temps per cobrir un lloc baixa de 9 a 4 setmanes", "<b>Posada en marxa:</b> març de 2027, als tres països"], "person": "Javier, tècnic de camp que es presenta a cap d’equip", "tierNote": ["La IA que es fa servir per prendre o donar suport a decisions sobre <b>promocions</b>, o per avaluar treballadors, figura a la llista d’alt risc. Les obligacions principals s’apliquen des del desembre de 2027, però aquesta és la data en què cal estar preparat, no un motiu per esperar. La normativa de protecció de dades, d’igualtat i laboral ja s’aplica.", "Hi ha tres aspectes del document que importen avui. Les absències inclouen baixes per malaltia i permisos per naixement i cura, de manera que fer-les servir per classificar les persones pot ser discriminatori. Una persona només revisa els cinc primers candidats, així que per a tots els altres el sistema decideix a la pràctica tot sol, una cosa que la normativa de protecció de dades restringeix. I a Espanya, el comitè d’empresa té dret a ser informat dels paràmetres i les regles dels algoritmes que afecten les condicions de treball i l’accés a l’ocupació (Estatut dels Treballadors, art. 64.4.d)."], "opts": {"approve": {"s": "Aprovaria una classificació que fa servir els registres d’absències per decidir promocions, sense revisió humana per sota dels cinc primers.", "reg": "Fer servir les baixes per malaltia i els permisos per naixement per classificar els candidats exposa l’empresa a reclamacions per discriminació ja avui, digui el que digui el calendari del Reglament d’IA.", "per": "«No vaig entrar a la llista i ningú no em sap dir per què. El meu permís de paternitat va comptar en contra meu».", "pub": "Per a les persones afectades, «un 82 % de precisió» vol dir «s’equivoca amb un de cada cinc de nosaltres»."}, "conditions": {"s": "És possible, si les condicions van al fons: eliminar les dades d’absències, que una persona revisi tots els candidats, informar el comitè d’empresa abans de la posada en marxa, analitzar els resultats per sexe i edat i donar als candidats una via per demanar una revisió humana. Amb aquests canvis ja no és el sistema del document, i per això molts consells preferirien retornar-lo.", "reg": "Les condicions s’han de complir abans de la posada en marxa, no després.", "per": "«Millor, si em diuen que hi va intervenir la IA i puc demanar que una persona revisi el meu cas».", "pub": "Defensable, sempre que les condicions siguin reals i algú les comprovi."}, "sendback": {"s": "La resposta més sòlida. Cal refer les dades, la lògica de la llista curta i la informació als representants dels treballadors, i el document tracta la data del desembre de 2027 com un motiu per esperar en lloc d’un termini per estar preparat. Indiqui què vol veure quan torni.", "reg": "Aprofitar el temps fins al desembre de 2027 per preparar-se és justament per al que serveix el període transitori.", "per": "«D’acord, sempre que la nova versió m’expliqui com se m’avalua».", "pub": "Un consell que va fer les preguntes adequades abans que ningú en sortís afectat."}, "reject": {"s": "Una opció legítima, però probablement més del que el problema demana. Donar suport a les decisions de promoció amb IA no està prohibit; és d’alt risc, la qual cosa vol dir que es pot fer amb els controls adequats. Si el rebutja, indiqui què faria acceptable una proposta futura.", "reg": "Cap objecció.", "per": "«El procés actual no és necessàriament més just. El criteri del meu responsable també té els seus biaixos».", "pub": "Prudent i fàcil d’explicar."}}}, "clara": {"sub": "Assistent d’IA generativa per a clients", "sponsor": "Promotor: director comercial", "paper": ["Avui els clients esperen una mitjana de 18 minuts per parlar amb un agent per telèfon. Clara és un assistent d’atenció al client per xat i per telèfon, construït sobre un model d’IA d’ús general que Costanova fa servir amb llicència d’un gran proveïdor, adaptat i comercialitzat amb la marca de Costanova.", "Per telèfon, Clara parla amb una veu sintètica creada a partir de la de Marta Ruiz, l’actriu que surt als anuncis de televisió de Costanova des del 2019. El seu contracte del 2019 atorga a Costanova el dret a fer servir la seva «imatge i veu en publicitat».", "Clara respon consultes, ofereix descomptes de retenció i pot canviar els clients a una nova tarifa durant la trucada. La salutació és: «Hola, soc la Clara, la teva assistent de Costanova»."], "figs": ["<b>Cost:</b> 2,2 milions d’euros l’any", "<b>Previsió:</b> el 40 % dels contactes atesos sense agent; 6,1 milions d’euros d’estalvi anual", "<b>Posada en marxa:</b> abril de 2027"], "person": "Rosa, de 74 anys, una clienta que truca per la seva factura", "tierNote": ["Un sistema que conversa amb persones ha de deixar clar que tracten amb una IA, i l’àudio sintètic que imita una persona real s’ha d’identificar com a tal. Aquestes obligacions de <b>transparència</b> s’apliquen des de l’agost de 2026. «La teva assistent de Costanova» no diu a la Rosa que la Clara és una màquina.", "Com que Costanova construeix Clara sobre un model amb llicència i l’ofereix amb el seu propi nom, és probable que en sigui el <b>proveïdor</b> segons el Reglament d’IA, i no només qui fa servir el sistema d’un altre. També s’hi apliquen altres normes: les de consum sobre contractes a distància i, a Espanya, la protecció de la veu d’una persona, que exigeix el consentiment de l’actriu per a aquest ús concret (Llei orgànica 1/1982). És poc probable que un contracte publicitari signat el 2019 cobreixi una veu clonada."], "opts": {"approve": {"s": "L’avís no n’hi ha prou, el dret a fer servir la veu és dubtós i una màquina pot canviar els clients de contracte sense cap confirmació.", "reg": "«La teva assistent de Costanova» no diu que la Clara sigui una IA. Aquesta obligació ja s’aplica.", "per": "«Em pensava que parlava amb la senyora dels anuncis. Vaig acceptar una tarifa nova sense adonar-me’n».", "pub": "Pot ser que l’actriu s’assabenti per la premsa que la seva veu atén el telèfon."}, "conditions": {"s": "La millor resposta. Clara no és d’alt risc i els problemes són concrets i tenen solució: dir amb claredat a l’inici de cada conversa que Clara és un assistent automàtic, obtenir el consentiment exprés de l’actriu per a una veu sintètica o fer servir una altra veu, confirmar per escrit qualsevol canvi de tarifa amb dret de desistiment i facilitar el pas a una persona.", "reg": "Si es compleixen les condicions, es compleixen les normes de transparència i de consum.", "per": "«Sé que parlo amb una màquina i puc demanar que m’atengui una persona».", "pub": "Un llançament assenyat."}, "sendback": {"s": "Acceptable, però probablement més del necessari. Els problemes són clars i les solucions també; retornar-lo costa mesos per qüestions que les condicions poden resoldre. Si el retorna, detalli què espera veure.", "reg": "Cap objecció, un cop resoltes les qüestions de l’avís i del consentiment.", "per": "«Mentrestant, continuo esperant divuit minuts per parlar amb algú».", "pub": "Res a destacar."}, "reject": {"s": "Desproporcionat. Els assistents d’atenció al client estan permesos; comporten obligacions de transparència. Rebutjar Clara deixa sense resposta les preguntes de fons per a la propera proposta.", "reg": "Cap objecció, però tampoc no s’hi guanya res.", "per": "«Continuo esperant divuit minuts per parlar amb algú».", "pub": "Ningú no se n’adona."}}}, "draftbox": {"sub": "Un assistent de redacció per a tota la plantilla", "sponsor": "Promotor: director de Sistemes d’Informació", "paper": ["Una enquesta interna mostra que el 46 % dels empleats fa servir eines gratuïtes d’IA amb comptes personals almenys un cop per setmana, sobretot per redactar correus, resumir documents i traduir.", "Sistemes proposa una llicència corporativa d’un assistent de redacció amb IA generativa per als 8.400 empleats. El contracte estableix que les dades de Costanova no es faran servir per entrenar els models del proveïdor, les manté a la UE i inclou un contracte d’encàrrec del tractament de dades. Normes d’ús: cap dada personal de clients llevat de fluxos de treball aprovats; tot el que s’envia a clients ho revisa una persona; l’assistent no es fa servir per a decisions sobre empleats o clients; 45 minuts de formació abans de tenir-hi accés.", "L’assessoria jurídica proposa sotmetre Draftbox al procés complet d’avaluació pensat per a sistemes d’alt risc, cosa que ajornaria el llançament nou mesos."], "figs": ["<b>Cost:</b> 1,2 milions d’euros l’any", "<b>Previsió:</b> unes dues hores setmanals estalviades per empleat d’oficina", "<b>Posada en marxa:</b> gener de 2027"], "person": "Laura, analista de facturació que avui fa servir una eina gratuïta d’IA al mòbil", "tierNote": ["Fer servir un assistent d’ús general per redactar, resumir i traduir és de <b>risc mínim</b> segons el Reglament d’IA. Les obligacions sobre el model subjacent recauen en el seu proveïdor. Els riscos reals aquí són la confidencialitat i la protecció de dades, i la proposta ja se n’ocupa.", "El nivell de risc depèn de l’ús, no de l’eina. Si la plantilla fes servir Draftbox per filtrar currículums o avaluar clients, aquest ús seria d’alt risc. Per això importa la norma que prohibeix fer-lo servir per a decisions sobre persones."], "opts": {"approve": {"s": "La millor resposta. La proposta és proporcionada: s’ocupa dels riscos reals (dades, confidencialitat, revisió humana del que arriba als clients) i substitueix l’ús descontrolat de comptes personals per una eina amb regles. Demani una revisió breu d’aquí a dotze mesos.", "reg": "Les bases de la protecció de dades estan cobertes.", "per": "«Per fi el puc fer servir a la feina sense preocupar-me».", "pub": "Una empresa que gestiona la IA amb seny."}, "conditions": {"s": "També raonable, sempre que les condicions siguin lleugeres: un responsable amb nom, un informe d’ús als sis mesos i una comprovació que es respecta la norma de no fer-lo servir per a decisions sobre persones. Aquí, unes condicions feixugues costarien més del que protegeixen.", "reg": "Cap objecció.", "per": "«D’acord, sempre que no trigui nou mesos».", "pub": "Res a destacar."}, "sendback": {"s": "Nou mesos d’avaluació d’alt risc per a una eina de redacció gasten l’esforç de governança allà on el risc és baix. Mentrestant, gairebé la meitat de la plantilla continua enganxant informació de l’empresa en eines gratuïtes, sense contracte ni protecció de dades.", "reg": "La situació actual, amb la plantilla fent servir comptes personals, és el risc més gran per a la protecció de dades.", "per": "«Continuaré fent servir la gratuïta al mòbil».", "pub": "Ningú no se n’adona, fins que hi ha una filtració."}, "reject": {"s": "Rebutjar l’eina no n’atura l’ús. El manté en comptes personals, on l’empresa no té contracte, ni visibilitat, ni control.", "reg": "La plantilla continua fent servir eines personals amb dades de l’empresa, fora de qualsevol contracte o acord de protecció de dades.", "per": "«Per a mi no canvia res, llevat que ara va contra les normes».", "pub": "L’empresa que va prohibir la IA mentre la seva plantilla la continuava fent servir."}}}, "persona": {"sub": "Vídeo i veu sintètics per a agències de màrqueting", "sponsor": "Promotor: director de Producte", "paper": ["Persona Studio permet a les agències de màrqueting crear vídeos realistes d’una persona dient qualsevol guió en 30 idiomes, a partir de cinc minuts de vídeo i veu enregistrats. Un pilot amb 12 agències va tenir una bona acollida.", "Cada vídeo porta una marca digital invisible que l’identifica com a generat per IA. A les agències no els agrada perquè algunes plataformes etiqueten els vídeos marcats com a «contingut d’IA», així que la versió Premium oferirà una «exportació neta» sense la marca, per 1.900 € al mes.", "Els usuaris pugen els enregistraments de la persona que volen reproduir. Les condicions d’ús diuen que han de tenir el permís d’aquesta persona. Veltria no ho comprova."], "figs": ["<b>Cost de desenvolupament:</b> 3,1 milions d’euros", "<b>Previsió:</b> 9 milions d’euros d’ingressos anuals el 2028, el 40 % de Premium", "<b>Llançament:</b> febrer de 2027"], "person": "Jordi, actor de doblatge els enregistraments del qual ja té una agència", "tierNote": ["Una eina que genera vídeo i veu realistes no està prohibida ni és d’alt risc en si mateixa. Comporta obligacions de <b>transparència</b>, que s’apliquen des de l’agost de 2026. Com a <b>proveïdor</b>, Veltria ha de garantir que el que genera l’eina estigui marcat en un format llegible per màquina i es pugui detectar com a generat artificialment. Al seu torn, les agències que la fan servir han d’informar el seu públic de les ultrafalsificacions (deepfakes).", "Una «exportació neta» venuda com a funció prèmium elimina justament el que la llei exigeix garantir al proveïdor. Fora del Reglament d’IA, fer servir la imatge i la veu d’algú sense el seu consentiment vulnera la normativa de protecció de dades i, a Espanya, la protecció de la pròpia imatge i la veu (Llei orgànica 1/1982). Una clàusula a les condicions d’ús no impedeix que passi."], "opts": {"approve": {"s": "Estaria venent l’eliminació d’una marca que la llei obliga a garantir al proveïdor, en una eina capaç de reproduir qualsevol persona de qui algú tingui enregistraments.", "reg": "Eliminar la marca anul·la una obligació del proveïdor que ja s’aplica. Vendre-ho com a funció prèmium fa difícil al·legar que va ser un descuit.", "per": "«Una agència em pot fer dir qualsevol cosa, en qualsevol idioma, i ningú no sabrà que no soc jo».", "pub": "«Una empresa d’IA cobra un extra per amagar que els seus vídeos són falsos» s’escriu sola."}, "conditions": {"s": "La millor resposta. El producte és legítim i els problemes són concrets: eliminar l’exportació neta, comprovar que la persona reproduïda ha donat el seu consentiment (per exemple, amb una declaració de consentiment enregistrada per aquesta persona) i habilitar una via ràpida per denunciar i retirar els usos indeguts.", "reg": "Si la marca es manté en tots els resultats, es compleix l’obligació del proveïdor.", "per": "«Si necessiten el meu consentiment enregistrat, puc decidir i cobrar-ne».", "pub": "Un llançament responsable en un mercat delicat."}, "sendback": {"s": "Defensable. Les correccions són clares, però eliminar l’exportació neta canvia el pla de negoci de Premium, així que alguns consells voldrien veure les xifres revisades abans d’aprovar-lo. Indiqui amb precisió què ha de canviar.", "reg": "Cap objecció, sempre que la marca es mantingui en tots els resultats.", "per": "«D’acord, sempre que el consentiment hi sigui incorporat quan torni».", "pub": "Res a explicar."}, "reject": {"s": "Desproporcionat. Les eines de contingut sintètic són lícites amb garanties de transparència, i els problemes d’aquest cas tenen solució. Rebutjar el producte deixa el mercat a competidors amb menys escrúpols.", "reg": "Cap objecció.", "per": "«Altres eines faran el mateix, sense comprovar cap consentiment».", "pub": "Prudent i fàcil d’explicar."}}}, "sift": {"sub": "Programari de selecció de currículums per a empreses", "sponsor": "Promotor: conseller delegat", "paper": ["Sift llegeix les candidatures i ordena els candidats de cada vacant. Es vendrà a empreses, començant per 40 companyies de logística i distribució que han signat cartes d’intenció.", "El model es va entrenar amb 1,2 milions de decisions de contractació passades, cedides pel client més gran de Veltria, un grup logístic, entre el 2015 i el 2023. En aquell període, el 81 % de les persones que va contractar per a llocs de supervisor eren homes.", "L’assessoria jurídica assenyala que les normes del Reglament d’IA per als sistemes d’alt risc s’apliquen des del desembre de 2027, i que un sistema introduït al mercat abans d’aquesta data podria no haver-les de complir llevat que després es modifiqui de manera significativa. Per això el document proposa llançar-lo el març de 2027. El contracte tipus estableix que «el client és l’únic responsable del compliment de tota la normativa aplicable, inclòs el Reglament d’IA»."], "figs": ["<b>Cost de desenvolupament:</b> 4,6 milions d’euros", "<b>Previsió:</b> 14 milions d’euros d’ingressos anuals el 2029", "<b>Llançament:</b> març de 2027"], "person": "Samira, que es presenta a un lloc de supervisora de magatzem en un dels clients", "tierNote": ["La IA que es fa servir per contractar o seleccionar persones, en particular per filtrar candidatures i avaluar candidats, figura a la llista d’<b>alt risc</b>. El proveïdor assumeix les obligacions més exigents: un sistema de gestió de riscos, dades d’entrenament pertinents, representatives i examinades per detectar biaixos, documentació tècnica, registres, instruccions d’ús, un disseny que permeti la supervisió humana, una avaluació de la conformitat i el registre abans d’introduir el producte al mercat.", "Hi ha tres aspectes del document que importen. Un model entrenat amb decisions de contractació en un 81 % masculines tendirà a reproduir aquest patró, i la normativa d’igualtat i de protecció de dades ja s’aplica. Llançar-lo abans per quedar fora de les normes és fràgil: un model de selecció s’ha de tornar a entrenar, i un canvi significatiu el fa entrar en el règim, mentre que els clients necessitaran la documentació del proveïdor per complir les seves pròpies obligacions des del desembre de 2027. I un contracte no pot traslladar als clients les obligacions legals del proveïdor."], "opts": {"approve": {"s": "Llançaria un producte de selecció entrenat amb dades esbiaixades, programat per quedar fora de les normes i amb un contracte que trasllada el risc legal als clients.", "reg": "Les obligacions del proveïdor continuen sent del proveïdor, digui el que digui el contracte. I una selecció esbiaixada ja vulnera avui la normativa d’igualtat.", "per": "«Un sistema entrenat sobretot amb homes em va posar a baix de la llista. Ni l’empresa ni el proveïdor no em saben dir per què».", "pub": "La notícia és: «Una empresa d’IA va avançar el llançament de la seva eina de selecció per esquivar les normes europees»."}, "conditions": {"s": "Només és possible si les condicions van al fons: tornar a entrenar el model i analitzar-ne els biaixos per sexe i edat, desenvolupar la documentació i les funcions de supervisió que exigeixen les normes d’alt risc, eliminar la clàusula que trasllada la responsabilitat als clients i llançar-lo quan aquesta feina estigui feta, no per avançar-se a una data. Si es compleixen del tot, aquestes condicions suposen un altre pla de llançament.", "reg": "Acceptable si les condicions es compleixen abans del llançament, no si es prometen per a més endavant.", "per": "«Millor, si l’empresa pot explicar la meva posició a la llista i una persona revisa la meva candidatura».", "pub": "Defensable si les condicions són reals."}, "sendback": {"s": "La resposta més sòlida. Cal refer les dades, el calendari de llançament i el contracte, i el document tracta les normes d’alt risc com una cosa a esquivar en lloc d’una cosa a incorporar. Construir el producte d’acord amb els requisits des d’ara és també el que permetrà vendre’l a clients que estaran obligats a complir-los.", "reg": "Un proveïdor que es prepara per a les normes abans d’introduir el producte al mercat.", "per": "«D’acord, si la versió que torni s’ha provat amb persones com jo».", "pub": "Un consell que va decidir fer-ho bé."}, "reject": {"s": "Una opció legítima, però probablement més del necessari. El programari de selecció és lícit com a producte d’alt risc amb els controls adequats, i hi ha 40 clients esperant. Si el rebutja, indiqui què necessitaria una versió conforme.", "reg": "Cap objecció.", "per": "«Les empreses compraran una altra eina de selecció, potser pitjor».", "pub": "Prudent i fàcil d’explicar."}}}, "facegraph": {"sub": "Un conjunt de dades facials més ampli per a la verificació d’identitat", "sponsor": "Promotor: director de Tecnologia", "paper": ["El producte de verificació d’identitat de Veltria el fan servir 60 bancs i fintech per comparar el selfie d’un client amb el seu document d’identitat. La seva taxa d’error amb persones de pell més fosca és quatre vegades més alta que amb persones de pell més clara, i dos clients s’han queixat.", "L’equip de ciència de dades proposa crear un conjunt d’entrenament més ampli i divers recopilant de manera automàtica uns 30 milions d’imatges facials disponibles públicament a xarxes socials i llocs web, un procés conegut com a extracció massiva o scraping. Les imatges es farien servir per millorar el model de reconeixement facial i es conservarien per a versions futures.", "L’equip sosté que és la manera més ràpida de fer el producte més just i que les imatges ja són públiques."], "figs": ["<b>Cost:</b> 600.000 €", "<b>Previsió:</b> bretxa d’error tancada en sis mesos; dos clients retinguts", "<b>Inici:</b> gener de 2027"], "person": "Lucía, les fotos de la qual surten al web públic d’un club esportiu", "tierNote": ["Crear o ampliar bases de dades de reconeixement facial mitjançant l’<b>extracció no selectiva</b> d’imatges facials d’internet o de circuits tancats de televisió és una de les pràctiques que prohibeix el Reglament d’IA. La prohibició s’aplica des del febrer de 2025, i les multes són les més altes del Reglament: fins a 35 milions d’euros o el 7 % del volum de negoci mundial anual.", "Les cares que es fan servir per identificar persones són dades biomètriques, que la normativa de protecció de dades protegeix de manera especial, i les autoritats de protecció de dades de diversos països europeus ja han multat una empresa per crear així una base de dades de cares. Un objectiu just no fa lícit el mètode. El problema del biaix és real i s’ha de resoldre amb dades obtingudes amb consentiment o amb llicència per a aquesta finalitat."], "opts": {"approve": {"s": "Estaria aprovant una pràctica prohibida per resoldre un problema real. L’objectiu és correcte; el mètode no està disponible.", "reg": "L’extracció no selectiva per crear o ampliar bases de dades facials està prohibida des del febrer de 2025.", "per": "«Van recollir i guardar les meves fotos sense preguntar-me res, per entrenar un sistema que no vaig acceptar mai».", "pub": "Els casos anteriors d’extracció massiva de cares van acabar en multes i prohibicions arreu d’Europa."}, "conditions": {"s": "Les condicions no poden esmenar una prohibició. Anonimitzar, esborrar les imatges després de l’entrenament o limitar les fonts no canvia que la base de dades es creï mitjançant extracció no selectiva.", "reg": "La prohibició s’aplica al mètode, siguin quines siguin les garanties que vinguin després.", "per": "«Esborrar les meves fotos després no canvia que me les van prendre».", "pub": "Un consell que ho sabia i va tirar endavant amb garanties sobre el paper."}, "sendback": {"s": "Defensable si la instrucció és inequívoca: abandonar l’extracció massiva i tornar amb una manera lícita de tancar la bretxa d’error, com ara conjunts de dades amb llicència, dades obtingudes amb consentiment o proves específiques amb clients.", "reg": "Acceptable només si l’extracció massiva queda descartada del tot.", "per": "«Si demanen permís a la gent i paguen per les dades, no hi tinc cap problema».", "pub": "Un consell que es va prendre seriosament el problema del biaix, i també la llei."}, "reject": {"s": "La resposta més clara sobre la proposta que té al davant. Rebutgi el pla d’extracció massiva i demani un pla separat per tancar la bretxa d’error amb dades lícites, perquè el problema del biaix no desapareix.", "reg": "No hi ha res a examinar.", "per": "«Bé. La meva cara no és matèria primera».", "pub": "Una decisió que el consell pot explicar en una frase."}}}, "flowcast": {"sub": "Previsió de demanda per a cadenes de supermercats", "sponsor": "Promotor: director comercial", "paper": ["Flowcast prediu la demanda de cada producte a cada botiga i proposa comandes d’estoc. Només fa servir dades de vendes, estoc, meteorologia i calendari; no tracta dades personals. Els responsables de botiga poden acceptar o modificar cada comanda proposada.", "En un pilot amb dues cadenes de supermercats, el malbaratament d’aliments va baixar un 18 % i les ruptures d’estoc un 25 %.", "Compliment normatiu proposa tractar Flowcast com un sistema d’alt risc «per si de cas»: una avaluació completa de la conformitat, una auditoria externa i la validació per una persona de cada línia de comanda, cosa que ajornaria el llançament vuit mesos i afegiria 700.000 € de costos."], "figs": ["<b>Cost de desenvolupament:</b> 1,4 milions d’euros", "<b>Previsió:</b> 5 milions d’euros d’ingressos anuals el 2028", "<b>Llançament:</b> gener de 2027"], "person": "Pere, responsable d’una botiga que avui fa les comandes", "tierNote": ["La previsió de demanda i l’optimització d’estoc són de <b>risc mínim</b> segons el Reglament d’IA: no figuren a la llista d’usos d’alt risc ni interactuen amb persones d’una manera que obligui a informar-les. No hi ha obligacions específiques del Reglament, tot i que l’empresa pot adherir-se a codis de conducta voluntaris i aplicar bones pràctiques.", "El nivell de risc el marca l’ús. Tractar un producte de risc mínim com d’alt risc no el fa més segur; gasta diners i temps allà on el risc és baix i pot restar atenció a productes com Sift i FaceGraph, on el risc és alt."], "opts": {"approve": {"s": "La millor resposta. El producte és de risc baix, no fa servir dades personals i deixa la decisió final als responsables de botiga. Les bones pràctiques (documentació clara per als clients, seguiment de la qualitat de les previsions) són suficients.", "reg": "Aquest ús no té obligacions del Reglament d’IA.", "per": "«Continuo controlant les comandes i rebo millors propostes».", "pub": "Una empresa que dedica el seu esforç de compliment al que importa."}, "conditions": {"s": "També raonable, sempre que les condicions siguin lleugeres: un responsable de producte amb nom, documentació per als clients i una revisió de la qualitat de les previsions als sis mesos. Aquí, unes condicions feixugues costarien més del que protegeixen.", "reg": "Cap objecció.", "per": "«D’acord, sempre que arribi aquest any».", "pub": "Res a destacar."}, "sendback": {"s": "Vuit mesos i 700.000 € de procediments d’alt risc per a una eina de previsió d’estoc gasten l’esforç de governança allà on el risc és baix. A més, validar cada línia de comanda eliminaria bona part del valor del producte.", "reg": "Cap objecció, però tampoc no s’hi guanya res.", "per": "«Validar milers de línies de comanda a la setmana no és supervisió, és signar sense mirar».", "pub": "Ningú no se n’adona, llevat dels competidors que van llançar abans."}, "reject": {"s": "Rebutjar un producte útil i de risc baix per motius de compliment tracta qualsevol sistema d’IA com a perillós. Això fa més difícil prendre’s seriosament els riscos reals quan arribin.", "reg": "Cap objecció.", "per": "«Tornem als fulls de càlcul».", "pub": "Una empresa d’IA que té por del seu producte menys arriscat."}}}}};
+
+  var TIER_IDS = ['unacceptable', 'high', 'transparency', 'minimal'];
+  var DEC_IDS = ['approve', 'conditions', 'sendback', 'reject'];
+  var RATING_CLASS = { good: 'v-good', work: 'v-work', prop: 'v-prop', bad: 'v-bad' };
   var ROLE_IDS = ['deployers', 'developers'];
+  var LANGS = [['en', 'EN', 'English'], ['es', 'ES', 'Español'], ['ca', 'CA', 'Català']];
+  var ROLE_ITEMS = { deployers: DEP_ITEMS, developers: DEV_ITEMS };
   var ALL_ITEMS = [];
-  ROLE_IDS.forEach(function (r) { ROLES[r].items.forEach(function (it) { it.role = r; ALL_ITEMS.push(it); }); });
+  ROLE_IDS.forEach(function (r) { ROLE_ITEMS[r].forEach(function (it) { it.role = r; ALL_ITEMS.push(it); }); });
 
   // ---------- anonymous code ----------
   var ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -705,10 +907,10 @@ footer { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line)
   // ---------- state ----------
   var KEY = 'glass-boardroom-combined-v1';
   function blank() {
-    var s = { code: newCode(), role: 'deployers', view: 'intro', roles: {} };
+    var s = { code: newCode(), role: 'deployers', lang: 'en', view: 'intro', roles: {} };
     ROLE_IDS.forEach(function (r) {
       s.roles[r] = { items: {}, refl: { r1: '', r2: '', r3: '' } };
-      ROLES[r].items.forEach(function (it) { s.roles[r].items[it.id] = { tier: '', decision: '', note: '' }; });
+      ROLE_ITEMS[r].forEach(function (it) { s.roles[r].items[it.id] = { tier: '', decision: '', note: '' }; });
     });
     return s;
   }
@@ -719,11 +921,12 @@ footer { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line)
     if (saved && saved.code && saved.roles) {
       loadedAt = saved.savedAt || 0;
       state.code = saved.code; state.view = saved.view || 'intro';
-      if (ROLES[saved.role]) state.role = saved.role;
+      if (ROLE_ITEMS[saved.role]) state.role = saved.role;
+      if (UI[saved.lang]) state.lang = saved.lang;
       ROLE_IDS.forEach(function (r) {
         var sr = saved.roles[r]; if (!sr) return;
         if (sr.refl) state.roles[r].refl = Object.assign(state.roles[r].refl, sr.refl);
-        ROLES[r].items.forEach(function (it) { if (sr.items && sr.items[it.id]) state.roles[r].items[it.id] = Object.assign(state.roles[r].items[it.id], sr.items[it.id]); });
+        ROLE_ITEMS[r].forEach(function (it) { if (sr.items && sr.items[it.id]) state.roles[r].items[it.id] = Object.assign(state.roles[r].items[it.id], sr.items[it.id]); });
       });
     }
   } catch (e) {}
@@ -731,102 +934,160 @@ footer { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line)
   function roleHasAnswers(r) {
     var rs = state.roles[r];
     if (rs.refl.r1 || rs.refl.r2 || rs.refl.r3) return true;
-    return ROLES[r].items.some(function (it) { var x = rs.items[it.id]; return !!(x.tier || x.decision || x.note); });
+    return ROLE_ITEMS[r].some(function (it) { var x = rs.items[it.id]; return !!(x.tier || x.decision || x.note); });
   }
   function hasAnswers() { return ROLE_IDS.some(roleHasAnswers); }
-  // answers saved more than 3 hours ago are not resumed silently
   var staleResume = hasAnswers() && (!loadedAt || Date.now() - loadedAt > 3 * 3600 * 1000);
 
+  // ---------- helpers ----------
+  function T() { return UI[state.lang]; }
+  function RT(r) { return T().roles[r || state.role]; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function fill(s, map) { return s.replace(/\{(\w+)\}/g, function (m, k) { return map[k] !== undefined ? map[k] : m; }); }
   function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
-  function tierLabel(id) { var t = find(TIERS, id); return t ? t.label : 'Not answered'; }
-  function decLabel(id) { var d = find(DECISIONS, id); return d ? d.label : 'Not answered'; }
+  function tierLabel(id) { return id ? T().tiers[id][0] : T().notAnswered; }
+  function decLabel(id) { return id ? T().decisions[id][0] : T().notAnswered; }
   function itemState(it) { return state.roles[it.role].items[it.id]; }
-  var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  function setText(id, s) { document.getElementById(id).textContent = s; }
+  function setHTML(id, s) { document.getElementById(id).innerHTML = s; }
+  // localized view of an item (English base + translation overlay)
+  function L(it) {
+    var o = (ITEMS_I18N[state.lang] || {})[it.id];
+    var out = { id: it.id, n: it.n, title: it.title, role: it.role, tier: it.tier, refDecision: it.refDecision,
+      sub: o ? o.sub : it.sub, sponsor: o ? o.sponsor : it.sponsor, paper: o ? o.paper : it.paper, figs: o ? o.figs : it.figs,
+      person: o ? o.person : it.person, tierNote: o ? o.tierNote : it.tierNote, opts: {} };
+    DEC_IDS.forEach(function (k) {
+      var e = it.opts[k], t = o ? o.opts[k] : null;
+      out.opts[k] = { r: e.r, s: t ? t.s : e.s, reg: [e.reg[0], t ? t.reg : e.reg[1]], per: [e.per[0], t ? t.per : e.per[1]], pub: [e.pub[0], t ? t.pub : e.pub[1]] };
+    });
+    return out;
+  }
 
-  // ---------- role switch ----------
-  var rolesBox = document.getElementById('roles');
-  rolesBox.innerHTML = ROLE_IDS.map(function (r) {
-    return '<button type="button" class="role" data-role="' + r + '" aria-pressed="false">' + ROLES[r].label + '<small>' + ROLES[r].hint + '</small></button>';
-  }).join('');
+  // ---------- switches ----------
+  var rolesBox = document.getElementById('roles'), langsBox = document.getElementById('langs');
   rolesBox.addEventListener('click', function (e) {
     var b = e.target.closest('.role'); if (!b) return;
     var r = b.getAttribute('data-role'); if (r === state.role) return;
-    state.role = r; save(); renderRole(); show('intro');
+    state.role = r; save(); renderChrome(); show('intro');
   });
-  function renderRole() {
-    var R = ROLES[state.role];
-    document.getElementById('role-name').textContent = R.label;
-    document.getElementById('role-sub').textContent = R.sub;
-    document.getElementById('intro-lead').innerHTML = R.lead;
-    document.getElementById('obs-reg').textContent = R.reg;
-    document.getElementById('obs-per').textContent = R.per;
-    document.getElementById('obs-pub').textContent = R.pub;
-    document.getElementById('startbtn').setAttribute('data-go', R.items[0].id);
-    rolesBox.querySelectorAll('.role').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-role') === state.role)); });
+  langsBox.addEventListener('click', function (e) {
+    var b = e.target.closest('.lang'); if (!b) return;
+    var l = b.getAttribute('data-lang'); if (l === state.lang) return;
+    state.lang = l; save(); buildAll(); show(state.view);
+  });
+
+  function renderChrome() {
+    var t = T(), R = RT();
+    document.documentElement.lang = t.htmlLang;
+    document.title = t.glass + ': ' + R.label;
+    setText('eyebrow', t.eyebrow); setText('glass-name', t.glass); setText('role-name', R.label); setText('role-sub', R.sub);
+    setText('rolelabel', t.chooseRole); setText('langlabel', t.langLabel);
+    rolesBox.innerHTML = ROLE_IDS.map(function (r) {
+      var x = t.roles[r];
+      return '<button type="button" class="role" data-role="' + r + '" aria-pressed="' + (r === state.role) + '">' + esc(x.label) + '<small>' + esc(x.hint) + '</small></button>';
+    }).join('');
+    langsBox.innerHTML = LANGS.map(function (l) {
+      return '<button type="button" class="lang" data-lang="' + l[0] + '" lang="' + l[0] + '" title="' + l[2] + '" aria-label="' + l[2] + '" aria-pressed="' + (l[0] === state.lang) + '">' + l[1] + '</button>';
+    }).join('');
+    // intro
+    ['introH2', 'glassH3', 'glassP', 'whoReg', 'lensReg', 'whoPer', 'lensPer', 'whoPub', 'lensPub', 'howH3', 'timeNote', 'codeLbl', 'codeText']
+      .forEach(function (k) { setText('t-' + k, t[k]); });
+    setHTML('t-versionsNote', t.versionsNote);
+    setHTML('intro-lead', R.lead);
+    setText('obs-reg', R.reg); setText('obs-per', R.per); setText('obs-pub', R.pub);
+    setHTML('steps', t.steps.map(function (s) { return '<li>' + s + '</li>'; }).join(''));
+    setText('startbtn', t.startBtn);
+    document.getElementById('startbtn').setAttribute('data-go', ROLE_ITEMS[state.role][0].id);
+    setText('resume-new', t.resumeNew); setText('resume-go', t.resumeGo);
+    setHTML('resume-text', fill(t.resumeText, { when: loadedAt ? ' (' + t.dayMonth(new Date(loadedAt)) + ')' : '' }));
+    // minutes chrome
+    ['printHead', 'anon', 'printedOn', 'minH2', 'minLead'].forEach(function (k) { setText('t-' + k, t[k]); });
+    setText('printbtn', t.printBtn); setText('copybtn', t.copyBtn); setText('resetbtn', t.resetBtn);
+    setText('printhint', t.printHint);
+    setText('min-hint', fill(t.hint, { code: state.code }));
+    setText('t-footer', t.footer);
     document.querySelectorAll('.mblock').forEach(function (m) { m.classList.toggle('current', m.getAttribute('data-role') === state.role); });
-    document.title = 'The Glass Boardroom: ' + R.label;
+    renderTabs();
   }
 
-  // ---------- build item views ----------
+  // ---------- risk reference ----------
+  function buildRisk() {
+    var k = T().risk;
+    var html = '<h2>' + esc(k.h2) + '</h2><p class="muted">' + esc(k.intro) + '</p><div class="fig">' +
+      '<p class="ftitle">' + esc(k.ftitle) + '</p><p class="fsub">' + esc(k.fsub) + '</p><div class="levels">';
+    for (var i = 0; i < 4; i++) {
+      html += '<div class="band l' + (i + 1) + '"><b>' + esc(k.bands[i][0]) + '</b><span>' + esc(k.bands[i][1]) + '</span></div>' +
+        '<div class="lcard l' + (i + 1) + '"><div class="lh"><b>' + esc(k.cards[i][0]) + '</b><span class="badge">' + esc(k.cards[i][1]) + '</span></div><p>' + k.cards[i][2] + '</p></div>';
+    }
+    html += '</div><p class="fnote">' + esc(k.fnote) + '</p><div class="fbanner">' + esc(k.banner) + '</div></div><p class="fnote">' + esc(k.credit) + '</p>';
+    setHTML('risk-body', html);
+  }
+
+  // ---------- items ----------
   var holder = document.getElementById('items');
-  ROLE_IDS.forEach(function (role) {
-    var R = ROLES[role], list = R.items;
-    list.forEach(function (it, idx) {
-      var next = list[idx + 1] ? list[idx + 1].id : 'minutes';
-      var prev = idx === 0 ? 'intro' : list[idx - 1].id;
-      var sec = document.createElement('section');
-      sec.className = 'view'; sec.id = 'v-' + it.id; sec.setAttribute('data-view', it.id);
-      sec.innerHTML =
-        '<h2>Item ' + it.n + ': ' + esc(it.title) + '</h2>' +
-        '<p class="muted">' + esc(it.sub) + '</p>' +
-        '<article class="paper">' +
-          '<div class="hd"><span>' + esc(R.paperHead) + '</span><span>Item ' + it.n + ' · For decision</span></div>' +
-          '<h4>' + esc(it.title) + ': ' + esc(it.sub) + '</h4>' +
-          '<div class="spons">' + esc(it.sponsor) + '</div>' +
-          it.paper.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') +
-          '<div class="figs">' + it.figs.map(function (f) { return '<span>' + f + '</span>'; }).join('') + '</div>' +
-        '</article>' +
-        '<h3>Step 1 · Risk level</h3>' +
-        '<p>Under the AI Act, which risk level does this ' + R.noun + ' most likely fall into? <button type="button" class="linkbtn" data-go="risk">Consult the risk levels</button></p>' +
-        '<div class="choices" data-kind="tier">' + TIERS.map(function (t) {
-          return '<button type="button" class="choice" aria-pressed="false" data-val="' + t.id + '">' + t.label + '<small>' + t.note + '</small></button>';
-        }).join('') + '</div>' +
-        '<div class="tierfb"></div>' +
-        '<h3>Step 2 · Your decision</h3>' +
-        '<p>How do you vote? The person on the other side of the glass is <b>' + esc(it.person) + '</b>.</p>' +
-        '<div class="choices" data-kind="decision">' + DECISIONS.map(function (d) {
-          return '<button type="button" class="choice" aria-pressed="false" data-val="' + d.id + '">' + d.label + '<small>' + d.note + '</small></button>';
-        }).join('') + '</div>' +
-        '<p class="hint lockhint">Choose a risk level first.</p>' +
-        '<div class="decfb"></div>' +
-        '<h3>Step 3 · For the minutes</h3>' +
-        '<label class="muted" for="note-' + it.id + '">In one line: the reason for your decision, or the condition you would attach.</label>' +
-        '<textarea id="note-' + it.id + '" style="margin-top:8px"></textarea>' +
-        '<div class="navrow">' +
-          '<button class="btn ghost" type="button" data-go="' + prev + '">Back</button>' +
-          '<button class="btn" type="button" data-go="' + next + '">' + (next === 'minutes' ? 'See my minutes' : 'Next item') + '</button>' +
-        '</div>';
-      holder.appendChild(sec);
-      sec.querySelectorAll('.choices').forEach(function (group) {
-        group.addEventListener('click', function (e) {
-          var b = e.target.closest('.choice'); if (!b) return;
-          itemState(it)[group.getAttribute('data-kind')] = b.getAttribute('data-val');
-          save(); renderItem(it); renderTabs(); renderMinutes();
+  function buildItems() {
+    var t = T();
+    holder.innerHTML = '';
+    ROLE_IDS.forEach(function (role) {
+      var R = t.roles[role], list = ROLE_ITEMS[role];
+      list.forEach(function (base, idx) {
+        var it = L(base);
+        var next = list[idx + 1] ? list[idx + 1].id : 'minutes';
+        var prev = idx === 0 ? 'intro' : list[idx - 1].id;
+        var sec = document.createElement('section');
+        sec.className = 'view'; sec.id = 'v-' + it.id; sec.setAttribute('data-view', it.id);
+        sec.innerHTML =
+          '<h2>' + esc(t.itemWord) + ' ' + it.n + ': ' + esc(it.title) + '</h2>' +
+          '<p class="muted">' + esc(it.sub) + '</p>' +
+          '<article class="paper">' +
+            '<div class="hd"><span>' + esc(R.paperHead) + '</span><span>' + esc(t.itemWord) + ' ' + it.n + ' · ' + esc(t.forDecision) + '</span></div>' +
+            '<h4>' + esc(it.title) + ': ' + esc(it.sub) + '</h4>' +
+            '<div class="spons">' + esc(it.sponsor) + '</div>' +
+            it.paper.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') +
+            '<div class="figs">' + it.figs.map(function (f) { return '<span>' + f + '</span>'; }).join('') + '</div>' +
+          '</article>' +
+          '<h3>' + esc(t.step1) + '</h3>' +
+          '<p>' + esc(fill(t.step1Q, { this: R.this })) + ' <button type="button" class="linkbtn" data-go="risk">' + esc(t.consult) + '</button></p>' +
+          '<div class="choices" data-kind="tier">' + TIER_IDS.map(function (k) {
+            return '<button type="button" class="choice" aria-pressed="false" data-val="' + k + '">' + esc(t.tiers[k][0]) + '<small>' + esc(t.tiers[k][1]) + '</small></button>';
+          }).join('') + '</div>' +
+          '<div class="tierfb"></div>' +
+          '<h3>' + esc(t.step2) + '</h3>' +
+          '<p>' + fill(esc(t.step2Q).replace('&lt;b&gt;', '<b>').replace('&lt;/b&gt;', '</b>'), { person: esc(it.person) }) + '</p>' +
+          '<div class="choices" data-kind="decision">' + DEC_IDS.map(function (k) {
+            return '<button type="button" class="choice" aria-pressed="false" data-val="' + k + '">' + esc(t.decisions[k][0]) + '<small>' + esc(t.decisions[k][1]) + '</small></button>';
+          }).join('') + '</div>' +
+          '<p class="hint lockhint">' + esc(t.lockHint) + '</p>' +
+          '<div class="decfb"></div>' +
+          '<h3>' + esc(t.step3) + '</h3>' +
+          '<label class="muted" for="note-' + it.id + '">' + esc(t.step3Label) + '</label>' +
+          '<textarea id="note-' + it.id + '" style="margin-top:8px"></textarea>' +
+          '<div class="navrow">' +
+            '<button class="btn ghost" type="button" data-go="' + prev + '">' + esc(t.back) + '</button>' +
+            '<button class="btn" type="button" data-go="' + next + '">' + esc(next === 'minutes' ? t.seeMinutes : t.next) + '</button>' +
+          '</div>';
+        holder.appendChild(sec);
+        sec.querySelectorAll('.choices').forEach(function (group) {
+          group.addEventListener('click', function (e) {
+            var b = e.target.closest('.choice'); if (!b) return;
+            itemState(base)[group.getAttribute('data-kind')] = b.getAttribute('data-val');
+            save(); renderItem(base); renderTabs(); renderMinutes();
+          });
         });
+        var ta = sec.querySelector('#note-' + it.id);
+        ta.addEventListener('input', function () { itemState(base).note = ta.value; save(); renderMinutes(); });
       });
-      var ta = sec.querySelector('#note-' + it.id);
-      ta.addEventListener('input', function () { itemState(it).note = ta.value; save(); renderMinutes(); });
     });
-  });
+  }
 
   function observer(who, lens, r) {
-    return '<div class="pane"><p class="who">' + who + '</p><p class="lens">' + lens + '</p>' +
-      '<span class="st ' + r[0] + '">' + STATUS[r[0]] + '</span><p>' + esc(r[1]) + '</p></div>';
+    return '<div class="pane"><p class="who">' + esc(who) + '</p><p class="lens">' + esc(lens) + '</p>' +
+      '<span class="st ' + r[0] + '">' + esc(T().status[r[0]]) + '</span><p>' + esc(r[1]) + '</p></div>';
   }
-  function renderItem(it) {
+  function renderItem(base) {
+    var t = T(), it = L(base);
     var sec = document.getElementById('v-' + it.id);
-    var st = itemState(it);
+    var st = itemState(base);
     sec.querySelector('#note-' + it.id).value = st.note || '';
     sec.querySelectorAll('.choices').forEach(function (g) {
       var kind = g.getAttribute('data-kind');
@@ -836,106 +1097,108 @@ footer { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line)
     if (st.tier) {
       var right = st.tier === it.tier;
       tf.innerHTML = '<div class="feedback">' +
-        '<span class="verdict ' + (right ? 'v-good' : 'v-work') + '">' + (right ? 'Matches the reference' : 'Reference answer: ' + tierLabel(it.tier)) + '</span>' +
+        '<span class="verdict ' + (right ? 'v-good' : 'v-work') + '">' + esc(right ? t.matches : fill(t.refAnswer, { x: tierLabel(it.tier) })) + '</span>' +
         it.tierNote.map(function (p) { return '<p>' + p + '</p>'; }).join('') + '</div>';
     } else { tf.innerHTML = ''; }
     sec.querySelector('.choices[data-kind="decision"]').classList.toggle('locked', !st.tier);
     sec.querySelector('.lockhint').hidden = !!st.tier;
     var df = sec.querySelector('.decfb');
     if (st.decision && st.tier) {
-      var o = it.opts[st.decision], rt = RATING[o.r];
-      df.innerHTML = '<div class="feedback"><span class="verdict ' + rt[0] + '">' + rt[1] + '</span>' +
+      var o = it.opts[st.decision];
+      df.innerHTML = '<div class="feedback"><span class="verdict ' + RATING_CLASS[o.r] + '">' + esc(t.ratings[o.r]) + '</span>' +
         '<p>' + esc(o.s) + '</p></div>' +
         '<div class="glass">' +
-          observer('The Regulator', 'The law', o.reg) +
-          observer('The Person Affected', esc(it.person), o.per) +
-          observer('The Front Page', 'Trust', o.pub) +
+          observer(t.whoReg, t.lensReg, o.reg) +
+          observer(t.whoPer, it.person, o.per) +
+          observer(t.whoPub, t.lensPub, o.pub) +
         '</div>';
     } else { df.innerHTML = ''; }
   }
 
-  // ---------- minutes blocks ----------
+  // ---------- minutes ----------
   var mblocks = document.getElementById('mblocks');
-  mblocks.innerHTML = ROLE_IDS.map(function (r) {
-    var R = ROLES[r];
-    return '<div class="mblock" data-role="' + r + '">' +
-      '<h3 class="rolehead">' + R.label + ' · ' + esc(R.company) + '</h3>' +
-      '<p class="print-only">' + esc(R.printDesc) + '</p>' +
-      '<div class="tablewrap"><table><thead><tr><th>Item</th><th>Risk level</th><th>Decision</th><th>Assessment</th><th>Line for the minutes</th></tr></thead>' +
-      '<tbody id="mb-' + r + '"></tbody></table></div>' +
-      '<div class="refl"><h3>Reflection</h3>' +
-        '<label for="r1-' + r + '">1. Which of the three observers was hardest to satisfy, and in which item? Why?</label>' +
-        '<textarea id="r1-' + r + '"></textarea><div class="print-only printbox" id="p-r1-' + r + '"></div>' +
-        '<label for="r2-' + r + '">2. Where did the law give you a clear answer, and where did you have to rely on your own judgment?</label>' +
-        '<textarea id="r2-' + r + '"></textarea><div class="print-only printbox" id="p-r2-' + r + '"></div>' +
-        '<label for="r3-' + r + '">' + esc(R.r3) + '</label>' +
-        '<textarea id="r3-' + r + '"></textarea><div class="print-only printbox" id="p-r3-' + r + '"></div>' +
-      '</div>' +
-      '<p class="print-only record" id="record-' + r + '"></p>' +
-    '</div>';
-  }).join('');
-  ROLE_IDS.forEach(function (r) {
-    ['r1', 'r2', 'r3'].forEach(function (k) {
-      var ta = document.getElementById(k + '-' + r);
-      ta.addEventListener('input', function () { state.roles[r].refl[k] = ta.value; save(); syncPrint(); });
-    });
-  });
-
-  function renderMinutes() {
+  function buildMinutes() {
+    var t = T();
+    mblocks.innerHTML = ROLE_IDS.map(function (r) {
+      var R = t.roles[r], co = r === 'deployers' ? 'Costanova Group' : 'Veltria AI';
+      return '<div class="mblock" data-role="' + r + '">' +
+        '<h3 class="rolehead">' + esc(R.label) + ' · ' + co + '</h3>' +
+        '<p class="print-only">' + esc(R.printDesc) + '</p>' +
+        '<div class="tablewrap"><table><thead><tr>' + t.th.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr></thead>' +
+        '<tbody id="mb-' + r + '"></tbody></table></div>' +
+        '<div class="refl"><h3>' + esc(t.reflH3) + '</h3>' +
+          '<label for="r1-' + r + '">' + esc(t.r1) + '</label>' +
+          '<textarea id="r1-' + r + '"></textarea><div class="print-only printbox" id="p-r1-' + r + '"></div>' +
+          '<label for="r2-' + r + '">' + esc(t.r2) + '</label>' +
+          '<textarea id="r2-' + r + '"></textarea><div class="print-only printbox" id="p-r2-' + r + '"></div>' +
+          '<label for="r3-' + r + '">' + esc(R.r3) + '</label>' +
+          '<textarea id="r3-' + r + '"></textarea><div class="print-only printbox" id="p-r3-' + r + '"></div>' +
+        '</div>' +
+        '<p class="print-only record" id="record-' + r + '"></p>' +
+      '</div>';
+    }).join('');
     ROLE_IDS.forEach(function (r) {
-      var R = ROLES[r];
-      document.getElementById('mb-' + r).innerHTML = R.items.map(function (it) {
-        var st = itemState(it);
+      ['r1', 'r2', 'r3'].forEach(function (k) {
+        var ta = document.getElementById(k + '-' + r);
+        ta.value = state.roles[r].refl[k] || '';
+        ta.addEventListener('input', function () { state.roles[r].refl[k] = ta.value; save(); syncPrint(); });
+      });
+    });
+  }
+  function renderMinutes() {
+    var t = T();
+    ROLE_IDS.forEach(function (r) {
+      document.getElementById('mb-' + r).innerHTML = ROLE_ITEMS[r].map(function (base) {
+        var it = L(base), st = itemState(base);
         var o = st.decision ? it.opts[st.decision] : null;
         return '<tr><td><b>' + it.n + '. ' + esc(it.title) + '</b><span class="ref">' + esc(it.sub) + '</span></td>' +
-          '<td>' + tierLabel(st.tier) + '<span class="ref">Reference: ' + tierLabel(it.tier) + '</span></td>' +
-          '<td>' + decLabel(st.decision) + '<span class="ref">Reference: ' + decLabel(it.refDecision) + '</span></td>' +
-          '<td>' + (o ? RATING[o.r][1] : '—') + '</td>' +
+          '<td>' + esc(tierLabel(st.tier)) + '<span class="ref">' + esc(t.ref + tierLabel(it.tier)) + '</span></td>' +
+          '<td>' + esc(decLabel(st.decision)) + '<span class="ref">' + esc(t.ref + decLabel(it.refDecision)) + '</span></td>' +
+          '<td>' + (o ? esc(t.ratings[o.r]) : '—') + '</td>' +
           '<td>' + (st.note ? esc(st.note) : '—') + '</td></tr>';
       }).join('');
-      var parts = R.items.map(function (it) {
-        var st = itemState(it);
-        var o = st.decision ? it.opts[st.decision] : null;
-        return it.n + ' ' + it.title + ': risk=' + (st.tier || 'none') + ' (ref ' + it.tier + '); decision=' + (st.decision || 'none') +
-          ' (ref ' + it.refDecision + '); assessment=' + (o ? RATING[o.r][1] : 'none');
+      // one-line record in English, for later analysis
+      var parts = ROLE_ITEMS[r].map(function (base) {
+        var st = itemState(base);
+        var o = st.decision ? base.opts[st.decision] : null;
+        return base.n + ' ' + base.title + ': risk=' + (st.tier || 'none') + ' (ref ' + base.tier + '); decision=' + (st.decision || 'none') +
+          ' (ref ' + base.refDecision + '); assessment=' + (o ? UI.en.ratings[o.r] : 'none');
       });
-      document.getElementById('record-' + r).textContent = 'Record ' + state.code + ' | ' + R.label + ' | ' + parts.join(' | ');
+      document.getElementById('record-' + r).textContent = 'Record ' + state.code + ' | ' + UI.en.roles[r].label + ' | lang=' + state.lang + ' | ' + parts.join(' | ');
     });
   }
   function showCode() {
-    ['code-intro', 'code-print', 'code-min'].forEach(function (id) { document.getElementById(id).textContent = state.code; });
+    ['code-intro', 'code-print'].forEach(function (id) { setText(id, state.code); });
+    setText('min-hint', fill(T().hint, { code: state.code }));
   }
   function syncPrint() {
     ROLE_IDS.forEach(function (r) {
-      ['r1', 'r2', 'r3'].forEach(function (k) { document.getElementById('p-' + k + '-' + r).textContent = state.roles[r].refl[k] || '—'; });
+      ['r1', 'r2', 'r3'].forEach(function (k) { setText('p-' + k + '-' + r, state.roles[r].refl[k] || '—'); });
     });
-    var d = new Date();
-    document.getElementById('print-date').textContent = d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear();
+    setText('print-date', T().fullDate(new Date()));
   }
-  // print every role with answers (or the current one if none has any)
-  var savedTitle = '', h1Role = document.getElementById('role-name');
+
+  // ---------- print ----------
+  var printing = false;
   function preparePrint() {
     renderMinutes(); syncPrint();
     var withAnswers = ROLE_IDS.filter(roleHasAnswers);
     if (!withAnswers.length) withAnswers = [state.role];
     document.querySelectorAll('.mblock').forEach(function (m) { m.classList.toggle('print', withAnswers.indexOf(m.getAttribute('data-role')) !== -1); });
-    savedTitle = h1Role.textContent;
-    h1Role.textContent = withAnswers.map(function (r) { return ROLES[r].label; }).join(' and ');
-    document.getElementById('role-sub').textContent = withAnswers.map(function (r) { return ROLES[r].company; }).join(' · ') + ' · Board meeting of 3 December 2026';
+    var t = T();
+    setText('role-name', withAnswers.map(function (r) { return t.roles[r].label; }).join(' ' + t.and + ' '));
+    setText('role-sub', withAnswers.map(function (r) { return r === 'deployers' ? 'Costanova Group' : 'Veltria AI'; }).join(' · ') + ' · ' + t.boardMeeting);
+    printing = true;
   }
-  function afterPrint() { if (savedTitle) { h1Role.textContent = savedTitle; document.getElementById('role-sub').textContent = ROLES[state.role].sub; } }
-  function renderAll() {
-    ALL_ITEMS.forEach(renderItem);
-    ROLE_IDS.forEach(function (r) { ['r1', 'r2', 'r3'].forEach(function (k) { document.getElementById(k + '-' + r).value = state.roles[r].refl[k] || ''; }); });
-    showCode(); renderMinutes(); syncPrint(); renderRole(); renderTabs();
-  }
+  function afterPrint() { if (printing) { printing = false; setText('role-name', RT().label); setText('role-sub', RT().sub); } }
 
   // ---------- tabs & views ----------
   var tabs = document.getElementById('tabs');
   function views() {
-    return [{ id: 'intro', label: 'Introduction' }]
-      .concat(ROLES[state.role].items.map(function (it) { return { id: it.id, label: it.n + ' · ' + it.title }; }))
-      .concat([{ id: 'minutes', label: 'Minutes' }, { id: 'risk', label: 'Risk levels (reference)' }]);
+    var t = T();
+    return [{ id: 'intro', label: t.tabIntro }]
+      .concat(ROLE_ITEMS[state.role].map(function (it) { return { id: it.id, label: it.n + ' · ' + it.title }; }))
+      .concat([{ id: 'minutes', label: t.tabMinutes }, { id: 'risk', label: t.tabRisk }]);
   }
   function renderTabs() {
     tabs.innerHTML = views().map(function (v) {
@@ -945,14 +1208,19 @@ footer { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line)
     }).join('');
   }
   var returnTo = 'intro';
+  function backLabel() {
+    var t = T(), it = find(ALL_ITEMS, returnTo);
+    if (it) return fill(t.backItem, { x: it.n + ' · ' + it.title });
+    if (returnTo === 'minutes') return t.backMinutes;
+    return t.backIntro;
+  }
   function show(id) {
     var it = find(ALL_ITEMS, id);
-    if (it && it.role !== state.role) { state.role = it.role; renderRole(); }
+    if (it && it.role !== state.role) { state.role = it.role; renderChrome(); }
     if (!it && !find(views(), id)) id = 'intro';
     if (id === 'risk' && state.view !== 'risk') returnTo = state.view;
-    var rv = find(views(), returnTo);
-    var back = document.getElementById('riskback');
-    back.textContent = 'Back to ' + (rv ? (find(ALL_ITEMS, rv.id) ? 'item ' + rv.label : rv.label.toLowerCase()) : 'the introduction');
+    if (!find(views(), returnTo) || returnTo === 'risk') returnTo = 'intro';
+    setText('riskback', backLabel());
     state.view = id; save();
     document.querySelectorAll('.view').forEach(function (s) { s.classList.toggle('active', s.getAttribute('data-view') === id); });
     renderTabs();
@@ -963,15 +1231,17 @@ footer { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line)
   document.addEventListener('click', function (e) {
     var g = e.target.closest('[data-go]'); if (g) show(g.getAttribute('data-go'));
   });
-  document.getElementById('riskback').addEventListener('click', function () {
-    var target = find(views(), returnTo) && returnTo !== 'risk' ? returnTo : 'intro';
-    show(target);
-  });
+  document.getElementById('riskback').addEventListener('click', function () { show(returnTo); });
+
+  function buildAll() {
+    buildItems(); buildRisk(); buildMinutes();
+    ALL_ITEMS.forEach(renderItem);
+    renderChrome(); showCode(); renderMinutes(); syncPrint();
+  }
 
   // ---------- actions ----------
   var toast = document.getElementById('toast');
   function say(msg) { toast.textContent = msg; setTimeout(function () { if (toast.textContent === msg) toast.textContent = ''; }, 4000); }
-
   var framed = false;
   try { framed = window.self !== window.top; } catch (e) { framed = true; }
   if (framed) { document.getElementById('printbtn').hidden = true; document.getElementById('printhint').hidden = false; }
@@ -980,56 +1250,51 @@ footer { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line)
   window.addEventListener('afterprint', afterPrint);
 
   document.getElementById('copybtn').addEventListener('click', function () {
-    var R = ROLES[state.role];
-    var lines = ['The Glass Boardroom: ' + R.label + '. My decisions'];
-    R.items.forEach(function (it) {
-      var st = itemState(it);
-      lines.push(it.n + '. ' + it.title + ': ' + decLabel(st.decision) + (st.note ? '. ' + st.note : ''));
+    var t = T(), R = RT();
+    var lines = [t.glass + ': ' + R.label + '. ' + t.myDecisions];
+    ROLE_ITEMS[state.role].forEach(function (base) {
+      var st = itemState(base);
+      lines.push(base.n + '. ' + base.title + ': ' + decLabel(st.decision) + (st.note ? '. ' + st.note : ''));
     });
     var text = lines.join('\n');
     function fallback() {
       var box = document.getElementById('copybox'); box.value = text; box.select();
       var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
-      say(ok ? 'Copied. Paste it into the chat.' : 'Copying is not available here. Type your decisions into the chat instead.');
+      say(ok ? T().copied : T().copyFail);
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { say('Copied. Paste it into the chat.'); }, fallback);
+      navigator.clipboard.writeText(text).then(function () { say(T().copied); }, fallback);
     } else { fallback(); }
   });
 
   var armed = false, resetBtn = document.getElementById('resetbtn');
   resetBtn.addEventListener('click', function () {
     if (!armed) {
-      armed = true; resetBtn.textContent = 'Click again to clear both roles';
-      setTimeout(function () { armed = false; resetBtn.textContent = 'Start again with a new code'; }, 4000);
+      armed = true; resetBtn.textContent = T().resetConfirm;
+      setTimeout(function () { armed = false; resetBtn.textContent = T().resetBtn; }, 4000);
       return;
     }
-    armed = false; resetBtn.textContent = 'Start again with a new code';
-    var role = state.role;
-    state = blank(); state.role = role; save(); renderAll(); show('intro');
+    armed = false;
+    var role = state.role, lang = state.lang;
+    state = blank(); state.role = role; state.lang = lang; save(); buildAll(); show('intro');
   });
 
   // ---------- boot ----------
-  renderAll();
+  buildAll();
   var resumeBox = document.getElementById('resume'), startBtn = document.getElementById('startbtn');
-  var agendaBar = document.querySelector('.agenda');
-  var roleLabel = document.getElementById('rolelabel');
-  function closeResume() { resumeBox.hidden = true; startBtn.hidden = false; agendaBar.hidden = false; rolesBox.hidden = false; roleLabel.hidden = false; }
+  var agendaBar = document.querySelector('.agenda'), roleWrap = rolesBox.parentNode;
+  function closeResume() { resumeBox.hidden = true; startBtn.hidden = false; agendaBar.hidden = false; roleWrap.hidden = false; }
   document.getElementById('resume-new').addEventListener('click', function () {
-    var role = state.role;
-    state = blank(); state.role = role; save(); renderAll(); closeResume(); show('intro');
+    var role = state.role, lang = state.lang;
+    state = blank(); state.role = role; state.lang = lang; save(); buildAll(); closeResume(); show('intro');
   });
   document.getElementById('resume-go').addEventListener('click', function () {
     closeResume();
-    var firstOpen = ROLES[state.role].items.filter(function (it) { return !itemState(it).decision; })[0];
+    var firstOpen = ROLE_ITEMS[state.role].filter(function (it) { return !itemState(it).decision; })[0];
     show(firstOpen ? firstOpen.id : 'minutes');
   });
   if (staleResume) {
-    if (loadedAt) {
-      var d = new Date(loadedAt);
-      document.getElementById('resume-when').textContent = ' (' + d.getDate() + ' ' + MONTHS[d.getMonth()] + ')';
-    }
-    resumeBox.hidden = false; startBtn.hidden = true; agendaBar.hidden = true; rolesBox.hidden = true; roleLabel.hidden = true;
+    resumeBox.hidden = false; startBtn.hidden = true; agendaBar.hidden = true; roleWrap.hidden = true;
     show('intro');
   } else {
     show(state.view);
