@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Procurement Checklist for Public Agencies</title>
+<style>
+:root {
+  --navy:    #1C2B4A;
+  --navy2:   #152238;
+  --gold:    #C9952A;
+  --crimson: #8B1E3F;
+  --teal:    #028090;
+  --green:   #15803D;
+  --offwhite:#F5F7FA;
+  --ltgray:  #E2E8F0;
+  --mdgray:  #64748B;
+  --white:   #FFFFFF;
+  --iceblue: #CADCFC;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:var(--offwhite);color:var(--navy);min-height:100vh;}
+
+/* ── HEADER ── */
+header{background:var(--navy);position:sticky;top:0;z-index:200;box-shadow:0 2px 14px rgba(0,0,0,.28);}
+.gold-bar{height:4px;background:var(--gold);}
+.header-inner{max-width:980px;margin:0 auto;padding:14px 24px 12px;display:flex;align-items:center;gap:20px;}
+.header-text{flex:1;}
+header h1{font-size:1.1rem;font-weight:700;color:var(--gold);letter-spacing:.01em;}
+header p{font-size:.73rem;color:var(--iceblue);margin-top:2px;}
+.overall-progress{width:180px;flex-shrink:0;}
+.prog-label{font-size:.7rem;color:var(--iceblue);display:flex;justify-content:space-between;margin-bottom:4px;}
+.prog-bg{background:rgba(255,255,255,.15);border-radius:8px;height:8px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--gold));border-radius:8px;transition:width .4s ease;width:0%;}
+
+/* ── PHASE TABS ── */
+.tab-nav{background:var(--navy2);border-bottom:3px solid var(--gold);overflow-x:auto;}
+.tab-nav-inner{max-width:980px;margin:0 auto;display:flex;}
+.tab-btn{padding:12px 18px;border:none;background:transparent;color:var(--iceblue);cursor:pointer;
+  font-size:.8rem;font-weight:600;white-space:nowrap;border-bottom:3px solid transparent;
+  margin-bottom:-3px;transition:all .18s;display:flex;align-items:center;gap:8px;}
+.tab-btn:hover{color:var(--white);background:rgba(255,255,255,.06);}
+.tab-btn.active{color:var(--gold);border-bottom-color:var(--gold);background:rgba(201,149,42,.1);}
+.tab-phase-num{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:.7rem;font-weight:800;flex-shrink:0;}
+.tab-mini-prog{font-size:.68rem;color:var(--mdgray);margin-left:4px;}
+.tab-btn.active .tab-mini-prog{color:var(--gold);}
+
+/* ── MAIN ── */
+main{max-width:980px;margin:0 auto;padding:24px 24px 80px;}
+.phase-panel{display:none;}
+.phase-panel.active{display:block;}
+
+/* ── PHASE INTRO ── */
+.phase-intro{background:var(--white);border-radius:10px;padding:18px 22px;margin-bottom:18px;
+  box-shadow:0 1px 6px rgba(0,0,0,.06);border-left:5px solid var(--navy);}
+.phase-intro h2{font-size:1rem;font-weight:700;margin-bottom:6px;}
+.phase-intro p{font-size:.83rem;color:var(--mdgray);line-height:1.6;}
+.source-tag{display:inline-block;font-size:.68rem;background:var(--offwhite);border:1px solid var(--ltgray);
+  border-radius:4px;padding:2px 7px;color:var(--mdgray);margin-top:8px;margin-right:4px;}
+
+/* ── ITEMS ── */
+.items-card{background:var(--white);border-radius:10px;box-shadow:0 1px 6px rgba(0,0,0,.06);overflow:hidden;margin-bottom:14px;}
+.items-card-header{padding:12px 20px;background:var(--offwhite);border-bottom:1px solid var(--ltgray);
+  font-size:.78rem;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.06em;display:flex;justify-content:space-between;align-items:center;}
+.items-card-header .badge{font-size:.68rem;background:var(--navy);color:var(--white);border-radius:20px;padding:2px 10px;font-weight:600;text-transform:none;letter-spacing:0;}
+
+/* YES/NO ROWS */
+.yn-row{padding:14px 20px;border-bottom:1px solid var(--ltgray);transition:background .15s;}
+.yn-row:last-child{border-bottom:none;}
+.yn-row.ans-yes{background:#FFF8EC;}
+.yn-row.ans-no{background:#F0FDF4;}
+.yn-top{display:flex;align-items:flex-start;gap:12px;}
+.q-num{width:26px;height:26px;border-radius:50%;background:var(--navy);color:var(--white);
+  font-size:.72rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.q-text{flex:1;font-size:.88rem;line-height:1.55;font-weight:500;}
+.q-meta{font-size:.72rem;color:var(--mdgray);margin-top:3px;font-style:italic;}
+.yn-btns{display:flex;gap:7px;flex-shrink:0;}
+.yn-btn{padding:5px 16px;border-radius:20px;border:2px solid var(--ltgray);background:var(--white);
+  cursor:pointer;font-size:.8rem;font-weight:600;transition:all .15s;color:var(--mdgray);}
+.yn-btn:hover{border-color:var(--gold);color:var(--navy);}
+.yn-btn.sel-yes{border-color:var(--crimson);background:var(--crimson);color:var(--white);}
+.yn-btn.sel-no{border-color:var(--teal);background:var(--teal);color:var(--white);}
+.trigger-box{margin:10px 0 0 38px;padding:10px 14px;border-left:4px solid var(--crimson);
+  background:#FDF2F4;border-radius:0 6px 6px 0;font-size:.81rem;color:#6B1630;display:none;}
+.trigger-box.show{display:block;}
+.trigger-box strong{display:block;font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--navy);margin-bottom:3px;}
+
+/* CHECKBOX ROWS */
+.cb-row{padding:14px 20px;border-bottom:1px solid var(--ltgray);display:flex;align-items:flex-start;gap:14px;cursor:pointer;transition:background .15s;}
+.cb-row:last-child{border-bottom:none;}
+.cb-row:hover{background:#F8F9FC;}
+.cb-row.done{background:#F0FDF4;}
+.cb-box{width:22px;height:22px;border:2.5px solid var(--ltgray);border-radius:5px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;transition:all .15s;margin-top:1px;background:var(--white);}
+.cb-row.done .cb-box{background:var(--teal);border-color:var(--teal);}
+.cb-check{color:var(--white);font-size:.82rem;display:none;}
+.cb-row.done .cb-check{display:block;}
+.cb-content{flex:1;}
+.cb-title{font-size:.88rem;font-weight:600;}
+.cb-desc{font-size:.78rem;color:var(--mdgray);margin-top:4px;line-height:1.5;}
+.cb-source{font-size:.68rem;color:var(--teal);margin-top:4px;}
+
+/* NECESSITY ALERT */
+.necessity-alert{margin:10px 0 0 38px;padding:10px 14px;border-left:4px solid var(--crimson);
+  background:#FDF2F4;border-radius:0 6px 6px 0;font-size:.81rem;color:#6B1630;display:none;}
+.necessity-alert.show{display:block;}
+
+/* ── SUMMARY PANEL ── */
+.summary-panel{background:var(--navy);border-radius:10px;padding:22px 24px;margin-top:28px;}
+.sum-title{font-size:.95rem;font-weight:700;color:var(--gold);margin-bottom:16px;}
+.sum-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;}
+.sum-stat{background:rgba(255,255,255,.08);border-radius:8px;padding:14px 12px;text-align:center;}
+.sum-num{font-size:1.8rem;font-weight:700;color:var(--gold);}
+.sum-lbl{font-size:.7rem;color:var(--iceblue);margin-top:3px;}
+.risk-badge{display:inline-block;padding:3px 14px;border-radius:20px;font-weight:700;font-size:1rem;}
+.risk-low     {background:#14532D;color:#86EFAC;}
+.risk-moderate{background:#713F12;color:#FDE68A;}
+.risk-high    {background:#7F1D1D;color:#FCA5A5;}
+.risk-critical{background:#450A0A;color:#F87171;}
+.risk-none    {color:var(--iceblue);font-size:.9rem;font-style:italic;}
+
+.trigger-summary-list{margin-top:16px;}
+.trigger-summary-list h4{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--iceblue);margin-bottom:8px;}
+.trigger-item{font-size:.8rem;padding:7px 12px;background:rgba(201,149,42,.12);border-left:3px solid var(--gold);
+  border-radius:0 5px 5px 0;margin-bottom:6px;color:#FFF8EC;}
+.phase-progress-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:16px;}
+.phase-prog-item{text-align:center;}
+.phase-prog-label{font-size:.65rem;color:var(--iceblue);margin-bottom:5px;}
+.phase-prog-bar-bg{background:rgba(255,255,255,.12);border-radius:4px;height:6px;overflow:hidden;}
+.phase-prog-bar-fill{height:100%;background:var(--teal);border-radius:4px;transition:width .4s;}
+.phase-prog-pct{font-size:.65rem;color:var(--gold);margin-top:3px;}
+.reset-btn{margin-top:18px;width:100%;padding:10px;border:2px solid rgba(255,255,255,.18);
+  background:transparent;color:var(--iceblue);border-radius:6px;cursor:pointer;font-size:.82rem;transition:all .15s;}
+.reset-btn:hover{background:rgba(255,255,255,.08);color:var(--white);}
+
+footer{text-align:center;padding:20px;font-size:.73rem;color:var(--mdgray);}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="gold-bar"></div>
+  <div class="header-inner">
+    <div class="header-text">
+      <h1>AI Procurement Checklist for Public Agencies</h1>
+      <p>Five-Phase Governance Framework &mdash; Cetina Presuel, BSM &ndash; UPF &nbsp;|&nbsp; Based on EU AI Act, OECD 2026, Canada DAM, Australia DTA, and leading procurement scholarship</p>
+    </div>
+    <div class="overall-progress">
+      <div class="prog-label"><span>Overall</span><span id="overall-pct">0%</span></div>
+      <div class="prog-bg"><div class="prog-fill" id="overall-fill"></div></div>
+    </div>
+  </div>
+</header>
+
+<!-- PHASE TABS -->
+<nav class="tab-nav">
+  <div class="tab-nav-inner">
+    <button class="tab-btn active" onclick="switchTab(0)">
+      <div class="tab-phase-num" style="background:#8B1E3F;color:#fff;">1</div>
+      Pre-Acquisition<span class="tab-mini-prog" id="tp0">0%</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab(1)">
+      <div class="tab-phase-num" style="background:#028090;color:#fff;">2</div>
+      Contracting<span class="tab-mini-prog" id="tp1">0%</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab(2)">
+      <div class="tab-phase-num" style="background:#C9952A;color:#fff;">3</div>
+      Testing &amp; Validation<span class="tab-mini-prog" id="tp2">0%</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab(3)">
+      <div class="tab-phase-num" style="background:#1C2B4A;color:#fff;">4</div>
+      Deployment<span class="tab-mini-prog" id="tp3">0%</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab(4)">
+      <div class="tab-phase-num" style="background:#15803D;color:#fff;">5</div>
+      Post-Deployment<span class="tab-mini-prog" id="tp4">0%</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab(5)">
+      <div class="tab-phase-num" style="background:#64748B;color:#fff;">&#9776;</div>
+      Summary
+    </button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ════════════════════════════════
+     PHASE 1 — PRE-ACQUISITION
+════════════════════════════════ -->
+<div class="phase-panel active" id="phase-0">
+
+  <div class="phase-intro" style="border-left-color:var(--crimson);">
+    <h2>Phase 1 &mdash; Pre-Acquisition Assessment</h2>
+    <p>Before any procurement begins, public agencies must establish that AI is both necessary and governable. This phase asks the seven foundational screening questions — each "Yes" activates a mandatory governance requirement — plus two threshold tests absent from most frameworks: the FRIA and the necessity test.</p>
+    <span class="source-tag">Sanchez-Graells (2024)</span>
+    <span class="source-tag">OECD (2026)</span>
+    <span class="source-tag">EU AI Act</span>
+    <span class="source-tag">Mulligan &amp; Bamberger (2019)</span>
+  </div>
+
+  <!-- Screening Questions -->
+  <div class="items-card">
+    <div class="items-card-header">Screening Questions — Governance Risk Triggers
+      <span class="badge">Yes = governance requirement activated</span>
+    </div>
+
+    <div class="yn-row" id="yn-row-1-1">
+      <div class="yn-top">
+        <div class="q-num">1</div>
+        <div style="flex:1">
+          <div class="q-text">Does the system handle personal, sensitive, or confidential information?</div>
+          <div class="q-meta">Includes health, financial, immigration status, criminal history</div>
+        </div>
+        <div class="yn-btns">
+          <button class="yn-btn" onclick="ynAnswer('1-1','yes',this)">Yes</button>
+          <button class="yn-btn" onclick="ynAnswer('1-1','no',this)">No</button>
+        </div>
+      </div>
+      <div class="trigger-box" id="trigger-1-1">
+        <strong>Governance Trigger</strong>
+        Mandatory: Detailed Individual Use Impact Assessment (IUIA) and Privacy Impact Assessment. Data minimisation principle must be contractually embedded.
+      </div>
+    </div>
+
+    <div class="yn-row" id="yn-row-1-2">
+      <div class="yn-top">
+        <div class="q-num">2</div>
+        <div style="flex:1">
+          <div class="q-text">Does the system interact with end users with significant autonomy?</div>
+          <div class="q-meta">Automated responses, chatbots, decision letters generated without human drafting</div>
+        </div>
+        <div class="yn-btns">
+          <button class="yn-btn" onclick="ynAnswer('1-2','yes',this)">Yes</button>
+          <button class="yn-btn" onclick="ynAnswer('1-2','no',this)">No</button>
+        </div>
+      </div>
+      <div class="trigger-box" id="trigger-1-2">
+        <strong>Governance Trigger</strong>
+        Requires: Senior Executive oversight, strict control interfaces, and clearly displayed disclosure that AI is in use.
+      </div>
+    </div>
+
+    <div class="yn-row" id="yn-row-1-3">
+      <div class="yn-top">
+        <div class="q-num">3</div>
+        <div style="flex:1">
+          <div class="q-text">Does the system act autonomously at scale or lack meaningful human intervention?</div>
+          <div class="q-meta">Batch processing, automated debt collection, mass scoring without individual review</div>
+        </div>
+        <div class="yn-btns">
+          <button class="yn-btn" onclick="ynAnswer('1-3','yes',this)">Yes</button>
+          <button class="yn-btn" onclick="ynAnswer('1-3','no',this)">No</button>
+        </div>
+      </div>
+      <div class="trigger-box" id="trigger-1-3">
+        <strong>Governance Trigger — High Risk</strong>
+        Requires: Senior Executive Board consultation, DTA notification, and mandatory contestable design with substantive (non-ceremonial) human override. See Robodebt precedent.
+      </div>
+    </div>
+
+    <div class="yn-row" id="yn-row-1-4">
+      <div class="yn-top">
+        <div class="q-num">4</div>
+        <div style="flex:1">
+          <div class="q-text">Does the system affect people in vulnerable or marginalised circumstances?</div>
+          <div class="q-meta">Welfare recipients, asylum seekers, people with disabilities, children, low-income populations</div>
+        </div>
+        <div class="yn-btns">
+          <button class="yn-btn" onclick="ynAnswer('1-4','yes',this)">Yes</button>
+          <button class="yn-btn" onclick="ynAnswer('1-4','no',this)">No</button>
+        </div>
+      </div>
+      <div class="trigger-box" id="trigger-1-4">
+        <strong>Governance Trigger</strong>
+        Mandatory: Ethical review panel, rigorous human rights impact assessment, and structured participatory consultation with affected community representatives before procurement proceeds.
+      </div>
+    </div>
+
+    <div class="yn-row" id="yn-row-1-5">
+      <div class="yn-top">
+        <div class="q-num">5</div>
+        <div style="flex:1">
+          <div class="q-text">Does the system operate in a regulated area or produce legally significant effects?</div>
+          <div class="q-meta">Criminal justice, immigration, social benefits, employment, credit</div>
+        </div>
+        <div class="yn-btns">
+          <button class="yn-btn" onclick="ynAnswer('1-5','yes',this)">Yes</button>
+          <button class="yn-btn" onclick="ynAnswer('1-5','no',this)">No</button>
+        </div>
+      </div>
+      <div class="trigger-box" id="trigger-1-5">
+        <strong>Governance Trigger</strong>
+        Mandatory: Legal review for compliance with administrative law, due process guarantees, and applicable sector regulation. EU AI Act high-risk classification may apply.
+      </div>
+    </div>
+
+    <div class="yn-row" id="yn-row-1-6">
+      <div class="yn-top">
+        <div class="q-num">6</div>
+        <div style="flex:1">
+          <div class="q-text">Would harm from a wrong decision be difficult to contest or reverse?</div>
+          <div class="q-meta">Debt enforcement, deportation, denial of housing, criminal risk scores</div>
+        </div>
+        <div class="yn-btns">
+          <button class="yn-btn" onclick="ynAnswer('1-6','yes',this)">Yes</button>
+          <button class="yn-btn" onclick="ynAnswer('1-6','no',this)">No</button>
+        </div>
+      </div>
+      <div class="trigger-box" id="trigger-1-6">
+        <strong>Governance Trigger</strong>
+        Mandatory: Established and accessible pathways for public redress, senior board approval, and pre-deployment audit of contestation mechanisms. Toeslagenaffaire precedent: absence of redress constitutes systemic injustice.
+      </div>
+    </div>
+
+    <div class="yn-row" id="yn-row-1-7">
+      <div class="yn-top">
+        <div class="q-num">7</div>
+        <div style="flex:1">
+          <div class="q-text">Is the system general-purpose or easily adapted beyond its stated intent?</div>
+          <div class="q-meta">Foundation models, LLMs, multi-purpose scoring tools</div>
+        </div>
+        <div class="yn-btns">
+          <button class="yn-btn" onclick="ynAnswer('1-7','yes',this)">Yes</button>
+          <button class="yn-btn" onclick="ynAnswer('1-7','no',this)">No</button>
+        </div>
+      </div>
+      <div class="trigger-box" id="trigger-1-7">
+        <strong>Governance Trigger</strong>
+        Requires: Specialised control interfaces, scope-limiting contractual clauses, high-level governance board approval, and mandatory re-assessment before any change of use.
+      </div>
+    </div>
+
+    <div class="yn-row" id="yn-row-1-8">
+      <div class="yn-top">
+        <div class="q-num">8</div>
+        <div style="flex:1">
+          <div class="q-text">Does the system rely on historical data that may embed past discriminatory practices?</div>
+          <div class="q-meta">Recidivism data, welfare fraud histories, policing data, creditworthiness records</div>
+        </div>
+        <div class="yn-btns">
+          <button class="yn-btn" onclick="ynAnswer('1-8','yes',this)">Yes</button>
+          <button class="yn-btn" onclick="ynAnswer('1-8','no',this)">No</button>
+        </div>
+      </div>
+      <div class="trigger-box" id="trigger-1-8">
+        <strong>Governance Trigger — Historical Bias</strong>
+        Mandatory: Historical bias audit of training data, documented debiasing methodology, and ongoing fairness monitoring. COMPAS and HART precedents demonstrate that biased inputs produce discriminatory outputs regardless of technical sophistication.
+      </div>
+    </div>
+
+    <div class="yn-row" id="yn-row-1-9">
+      <div class="yn-top">
+        <div class="q-num">9</div>
+        <div style="flex:1">
+          <div class="q-text">Is AI demonstrably necessary here — or would a non-automated alternative serve the public purpose equally well?</div>
+          <div class="q-meta">The necessity test: the burden of proof rests on the procuring agency to justify AI deployment</div>
+        </div>
+        <div class="yn-btns">
+          <button class="yn-btn" onclick="ynAnswer('1-9','yes',this)">Yes — necessary</button>
+          <button class="yn-btn" onclick="ynAnswer('1-9','no',this)">No — unclear</button>
+        </div>
+      </div>
+      <div class="trigger-box" id="trigger-1-9">
+        <strong>⛔ Procurement Should Not Proceed</strong>
+        If necessity cannot be demonstrated, procurement should not continue. The default assumption under a rights-first framework is that AI is NOT the appropriate solution. Sanchez-Graells (2024): procurement rules must force agencies to justify why automation is required, not merely that it is cheaper. Document the necessity case or pause this procurement.
+      </div>
+      <div class="necessity-alert" id="alert-1-9-yes" style="border-left-color:var(--green);background:#F0FDF4;color:#166534;">
+        <strong style="color:var(--green);">✓ Necessity Established</strong>
+        Proceed to Phase 2. Attach the documented necessity justification to the procurement record — it forms part of the FRIA evidence base.
+      </div>
+    </div>
+
+  </div><!-- /screening questions -->
+
+  <!-- FRIA checkbox -->
+  <div class="items-card">
+    <div class="items-card-header">Threshold Requirement
+      <span class="badge">Complete before proceeding to Phase 2</span>
+    </div>
+    <div class="cb-row" onclick="toggleCb(this,'p1-fria')">
+      <div class="cb-box"><span class="cb-check">✓</span></div>
+      <div class="cb-content">
+        <div class="cb-title">Fundamental Rights Impact Assessment (FRIA) completed</div>
+        <div class="cb-desc">A prospective, structured assessment conducted by the agency — not the vendor — evaluating risks to non-discrimination, privacy, due process, access to justice, and the rights of vulnerable groups. The FRIA must be completed before any contract is signed. It asks not only whether the AI causes harm, but whether it serves rights better than available alternatives.</div>
+        <div class="cb-source">Source: EU AI Act Art. 27; OECD (2026); Andhov et al. (2025), Frontiers in Sustainability</div>
+      </div>
+    </div>
+    <div class="cb-row" onclick="toggleCb(this,'p1-consult')">
+      <div class="cb-box"><span class="cb-check">✓</span></div>
+      <div class="cb-content">
+        <div class="cb-title">Affected community consultation conducted</div>
+        <div class="cb-desc">Structured participatory design process with representatives of populations who will be directly affected by the system. This is a legal requirement under a rights-first framework — not a consultative courtesy. Consultation must occur before design choices are fixed, not after.</div>
+        <div class="cb-source">Source: Mulligan &amp; Bamberger (2019); Johnson et al. (2025), CHI</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /phase 0 -->
+
+
+<!-- ════════════════════════════════
+     PHASE 2 — CONTRACTING
+════════════════════════════════ -->
+<div class="phase-panel" id="phase-1">
+
+  <div class="phase-intro" style="border-left-color:var(--teal);">
+    <h2>Phase 2 &mdash; Contracting &amp; Procurement Controls</h2>
+    <p>The contract is the only moment of balanced power between agency and vendor. Rights that are not embedded here cannot be reclaimed after signature. This phase addresses the structural failures identified across case studies: nested opacity, procurement loopholes, and the "many hands" accountability vacuum.</p>
+    <span class="source-tag">Ben Dor &amp; Coglianese (2021)</span>
+    <span class="source-tag">Sanchez-Graells (2024)</span>
+    <span class="source-tag">Canada DAM Directive</span>
+    <span class="source-tag">Australia DTA (2025)</span>
+    <span class="source-tag">Rowe &amp; Prior (2022)</span>
+  </div>
+
+  <div class="items-card">
+    <div class="items-card-header">Transparency &amp; Audit Rights</div>
+
+    <div class="cb-row" onclick="toggleCb(this,'p2-audit')">
+      <div class="cb-box"><span class="cb-check">✓</span></div>
+      <div class="cb-content">
+        <div class="cb-title">Contract preserves government's right to audit proprietary software</div>
+        <div class="cb-desc">The contract must explicitly grant the agency — and any designated independent auditor — the right to inspect model architecture, training data, and algorithmic logic, notwithstanding any trade secrecy or NDA claims. Vendor IP rights do not override democratic accountability obligations.</div>
+        <div class="cb-source">Source: Canada Directive on Automated Decision-Making; Mulligan &amp; Bamberger (2019); Zięba (2024)</div>
+      </div>
+    </div>
+
+    <div class="cb-row" onclick="toggleCb(this,'p2-disclose')">
+      <div class="cb-box"><span class="cb-check">✓</span></div>
+      <div class="cb-content">
+        <div class="cb-title">Vendor must contractually disclose: model architecture, training data provenance, objective functions, and error rates disaggregated by demographic group</div>
+        <div class="cb-desc">General performance statistics are insufficient. Error rates must be broken down by race, gender, nationality, socioeconomic status, and disability where applicable. Objective functions (what the system actually optimises for) must be stated in plain language, not technical jargon.</div>
+        <div class="cb-source">Source: Von Behr &amp; Abrahamsson (2022); Caiza et al. (2024); Hickok (2024)</div>
+      </div>
+    </div>
+
+    <div class="cb-row" onclick="toggleCb(this,'p2-nodisclose')">
+      <div class="cb-box"><span class="cb-check">✓</span></div>
+      <div class="cb-content">
+        <div class="cb-title">Proposals invoking absolute trade secrecy to block audit rights have been rejected</div>
+        <div class="cb-desc">AI transparency is not a commercial courtesy — it is a democratic requirement. Any vendor unwilling to permit independent technical audit of a system that will exercise public power should be disqualified. AI transparency is a condition of democratic legitimacy, not a competitive disadvantage.</div>
+        <div class="cb-source">Source: Pasquale (non-delegable duty to think); Mulligan &amp; Bamberger (2019)</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="items-card">
+    <div class="items-card-header">Procurement Integrity — Closing the Loopholes</div>
+
+    <div class="cb-row" onclick="toggleCb(this,'p2-channel')">
+      <div class="cb-box"><span class="cb-check">✓</span></div>
+      <div class="cb-content">
+        <div class="cb-title">System entered via proper procurement channels — no bypass via credit card subscriptions, piggyback contracts, or in-house reclassification</div>
+        <div class="cb-desc">AI frequently bypasses governance frameworks by entering as "software subscriptions," being added to existing unrelated contracts, or developed internally without oversight. Each of these routes must be explicitly closed. All AI systems affecting public decision-making must go through the full procurement process, regardless of cost or classification.</div>
+        <div class="cb-source">Source: Sanchez-Graells (2024): "regulatory hallucination" when safeguards exist on paper but are bypassed in practice</div>
+      </div>
+    </div>
+
+    <div class="cb-row" onclick="toggleCb(this,'p2-subcontract')">
+      <div class="cb-box"><span class="cb-check">✓</span></div>
+      <div class="cb-content">
+        <div class="cb-title">Full subcontracting chain disclosed — all third-party vendors and their specific roles identified</div>
+        <div class="cb-desc">The "many hands" accountability gap arises when responsibility is diffused across the primary vendor, subcontractors, data providers, and infrastructure operators. Every entity in the chain must be named, their role specified, and their access to sensitive data governed by the same contractual standards as the primary vendor.</div>
+        <div class="cb-source">Source: Rowe &amp; Prior (2022); Andersson et al. (2025)</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="items-card">
+    <div class="items-card-header">Accountability &amp; Ownership</div>
+
+    <div class="cb-row" onclick="toggleCb(this,'p2-official')">
+      <div class="cb-box"><span class="cb-check">✓</span></div>
+      <div class="cb-content">
+        <div class="cb-title">Named AI Accountable Official designated with personal accountability for system outcomes</div>
+        <div class="cb-desc">A specific individual within the procuring agency — not a committee, not a vendor — must be named as personally responsible for the system's compliance with rights obligations. This position should have authority to suspend the system without vendor consent. The Australian DTA model requires AI accountable officials, test engineers, and ethics officers as distinct roles.</div>
+        <div class="cb-source">Source: Australia DTA AI Technical Standard (2025); Aboelazm (2025)</div>
+      </div>
+    </div>
+
+    <div class="cb-row" onclick="toggleCb(this,'p2-ip')">
+      <div class="cb-box"><span class="cb-check">✓</span></div>
+      <div class="cb-content">
+        <div class="cb-title">IP ownership terms defined; vendor data destruction obligations upon contract termination specified</div>
+        <div class="cb-desc">The government must retain ownership of, or perpetual access rights to, all outputs and data generated by the system during the contract period. Vendor obligations to destroy or return all government and citizen data upon termination must be time-bound and auditable.</div>
+        <div class="cb-source">Source: Australia DTA ClauseBank (2025); Obinna &amp; Kess-Momoh (2024)</div>
+      </div>
+    </div>
+
+    <div class="cb-row" onclick="toggleCb(this,'p2-indemnity')">
+      <div class="cb-box"><span class="cb-check">✓</span></div>
+      <div class="cb-content">
+        <div class="cb-title">Indemnification clause for algorithmic bias and discriminatory outcomes included</div>
+        <div class="cb-desc">The contract must assign clear financial liability to the vendor for harm caused by discriminatory algorithmic outputs. This creates market incentives for vendors to invest in bias prevention — transforming procurement rules into market-shaping instruments for public interest AI.</div>
+        <div class="cb-source">Source: GovAI Coalition model addendums; Ben Dor &amp; Coglianese (2021)</div>
+      </div>
+    </div>
+
+  </div>
+
+</div><!-- /phase 1 -->
+
+
+<!-- ════════════════════════════════
+     PHASE 3 — TESTING & VALIDATION
+════════════════════════════════ -->
+<div class="phase-panel" id="phase-2">
+
+  <div class="phase-intro" style="border-left-color:var(--gold);">
+    <h2>Phase 3 &mdash; Pre-Deployment Testing &amp; Validation</h2>
+    <p>Systems that pass governance screening and contracting must be rigorously tested before live deployment. Testing must go beyond overall accuracy to examine fairness, explainability, and the genuine operability of human oversight. A system that cannot be explained to the people it affects cannot be democratically accountable.</p>
+    <span class="source-tag">Caiza et al. (2024)</span>
+    <span class="source-tag">Molina-Miranda et al. (2023)</span>
+    <span class="source-tag">Zick et al. (2024)</span>
+    <span class="source-tag">García Rodríguez et al. (2022)</span>
+  </div>
+
+  <div class="items-card">
+    <div class="items-card-header">Bias &amp; Fairness Testing</div>
+
+    <div class="cb-row" onclick="toggleCb(this,'p3-bias')">
+      <div class="cb-box"><span class="cb-check">✓</span></div>
+      <div class="cb-content">
+        <div class="cb-title">Bias testing completed across all protected demographic groups before deployment</div>
+        <div class="cb-desc">Testing must be conducted against each protected characteristic relevant to the deployment context (race, gender, nationality, socioeconomic status, disability, religion). Results must be documented and reviewed by the AI Accountable Official. Systems with unacceptable disparity rates must not proceed to deployment without a documented remediation plan.</div>
+        <div class="cb-source">Source: Hickok (2024); Nagita et al. (2022)</div>
+      </div>
+    </div>
+
+    <div class="cb-row" onclick="toggleCb(this,'p3-disagg')">
+      <div class="cb-box"><span class="cb-check">✓</span></div>
+      <div class="cb-content">
+        <div class="cb-title">Error rates reported disaggregated by demographic group — not just overall accuracy</div>
+        <div class="cb-desc">A system may achieve 85% overall accuracy while producing 2× false positive rates for specific minority groups — as COMPAS demonstrated. Overall accuracy figures are insufficient and can mask discriminatory performance. All accuracy and error metrics must be reported separately for each protected group.</div>
+        <div class="cb-source">Source: Angwin et al. on COMPAS; Caiza et al. (2024); Dreyling et al. (2023)</div>
+      </div>
+    </div>
+
+    <div class="cb-row" onclick="toggleCb(this,'p3-historical')">
+      <div class="cb-box"><span class="cb-check">✓</span></div>
+      <div class="cb-content">
+        <div class="cb-title">Historical bias audit of training data completed with documented debiasing methodology</div>
+        <div class="cb-desc">Where training data reflects past discriminatory practices (e.g., policing data embedding racial disparities, welfare fraud histories reflecting targeting of minority communities), the debiasing approach must be explicitly documented and independently verified. The methodology must explain what proxy variables were identified and how they were addressed.</div>
+        <div class="cb-source">Source: Ayobami et al. (2024); Iders-Bankovs et al. (2025)</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="items-card">
+    <div class="items-card-header">Explainability (XAI)</div>
+
+    <div class="cb-row" onclick="toggleCb(this,'p3-xai')">
+      <div class="cb-box"><span class="cb-check">✓</span></div>
+      <div class="cb-content">
+        <div class="cb-title">XAI tool applied (SHAP and/or LIME) to validate feature importance and identify proxy discrimination</div>
+        <div class="cb-desc">SHAP (SHapley Additive exPlanations) provides system-level insight into which features drive outcomes across the dataset. LIME (Local Interpretable Model-agnostic Explanations) explains individual decisions. Both should be applied to verify that protected characteristics — or their proxies (postcode, name, language) — are not improperly influencing outputs.</div>
+        <div class="cb-source">Source: Molina-Miranda et al. (2023); Zick et al. (2024); García Rodríguez et al. (2022)</div>
+      </div>
+    </div>
+
+    <div class="cb-row" onclick="toggleCb(this,'p3-explain-plain')">
+      <div class="cb-box"><span class="cb-check">✓</span></div>
+      <div class="cb-content">
+        <div class="cb-title">System decision logic is explainable in plain language to a non-expert affected citizen</div>
+        <div class="cb-desc">Technical explainability (SHAP scores, feature weights) is necessary but not sufficient. The agency must be able to produce a plain-language explanation of why a specific decision was made — one that a person without technical expertise can understand and meaningfully challenge. If this is not achievable, the system is not fit for public deployment.</div>
+        <div class="cb-source">Source: Johnson et al. (2025), CHI; Pasquale — non-delegable duty to think</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="items-card">
+    <div class="items-card-header">Human Oversight &amp; Contestation</div>
+
+    <div class="cb-row" onclick="toggleCb(this,'p3-override')">
+      <div class="cb-box"><span class="cb-check">✓</span></div>
+      <div class="cb-content">
+        <div class="cb-title">Human override mechanism tested and verified as substantive — not ceremonial</div>
+        <div class="cb-desc">The override must be technically operable, actively used by staff who understand it, and tracked. A system where 96.8% of outputs are rubber-stamped — as documented in RisCanvi — does not have genuine human oversight. Testing must include: override rate measurement, staff comprehension testing, and documentation of actual override decisions. Automation bias must be explicitly addressed in staff protocols.</div>
+        <div class="cb-source">Source: RisCanvi case; Andersson et al. (2025); Dreyling et al. (2023)</div>
+      </div>
+    </div>
+
+    <div class="cb-row" onclick="toggleCb(this,'p3-contest')">
+      <div class="cb-box"><span class="cb-check">✓</span></div>
+      <div class="cb-content">
+        <div class="cb-title">Contestation pathway documented, tested, and accessible — not just stated in policy</div>
+        <div class="cb-desc">Contestable design requires more than a written appeal policy. The pathway must be tested end-to-end: can an affected citizen realistically initiate a challenge? Is the process accessible without legal representation? Are timelines reasonable? Is the system capable of producing the explanation needed for a meaningful challenge? Test with real users from affected communities.</div>
+        <div class="cb-source">Source: Johnson et al. (2025); Toeslagenaffaire — absence of real redress constituted systematic injustice</div>
+      </div>
+    </div>
+
+    <div class="cb-row" onclick="toggleCb(this,'p3-audit3p')">
+      <div class="cb-box"><span class="cb-check">✓</span></div>
+      <div class="cb-content">
+        <div class="cb-title">Independent third-party technical audit conducted prior to deployment</div>
+        <div class="cb-desc">Internal testing is necessary but not sufficient. An independent technical auditor — with no financial relationship to the vendor — must review the system's bias metrics, explainability outputs, security posture, and compliance with the FRIA findings. Audit report must be publicly accessible or available to designated civil society oversight bodies.</div>
+        <div class="cb-source">Source: Von Behr &amp; Abrahamsson (2022); Andhov et al. (2025)</div>
+      </div>
+    </div>
+
+  </div>
+
+</div><!-- /phase 2 -->
+
+
+<!-- ════════════════════════════════
+     PHASE 4 — DEPLOYMENT
+════════════════════════════════ -->
+<div class="phase-panel" id="phase-3">
+
+  <div class="phase-intro" style="border-left-color:var(--navy);">
+    <h2>Phase 4 &mdash; Deployment</h2>
+    <p>Deployment is not the end of the governance process — it is the moment at which all prior safeguards must be operationally active. Transparency obligations, staff training, and the governance documentation package must be complete and functional before the system goes live.</p>
+    <span class="source-tag">Australia DTA (2025)</span>
+    <span class="source-tag">Aboelazm (2025)</span>
+    <span class="source-tag">Obinna &amp; Kess-Momoh (2024)</span>
+  </div>
+
+  <div class="items-card">
+    <div class="items-card-header">Transparency Obligations</div>
+
+    <div class="cb-row" onclick="toggleCb(this,'p4-notify')">
+      <div class="cb-box"><span class="cb-check">✓</span></div>
+      <div class="cb-content">
+        <div class="cb-title">Affected individuals notified that AI is used in decisions affecting them</div>
+        <div class="cb-desc">Public notification must be clear, timely, and accessible — not buried in terms and conditions. Individuals subject to AI-influenced decisions must be informed: (1) that AI is being used; (2) what role it plays in the decision; (3) how they can request a human review; and (4) how they can access an explanation of the AI's output.</div>
+        <div class="cb-source">Source: EU AI Act transparency obligations; Sinha (2025), TechPolicy Press</div>
+      </div>
+    </div>
+
+    <div class="cb-row" onclick="toggleCb(this,'p4-public')">
+      <div class="cb-box"><span class="cb-check">✓</span></div>
+      <div class="cb-content">
+        <div class="cb-title">System registered in public AI register (where applicable) — e.g., OASI Register (EU), Algorithm Register (Netherlands)</div>
+        <div class="cb-desc">Public AI registers create democratic accountability by making the existence and purpose of government AI systems visible to citizens, journalists, and oversight bodies. Registration should include: system name and purpose, procuring agency, vendor, deployment date, FRIA summary, and contact for queries.</div>
+        <div class="cb-source">Source: OECD (2026); Andhov et al. (2025)</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="items-card">
+    <div class="items-card-header">Staff Training &amp; Operational Controls</div>
+
+    <div class="cb-row" onclick="toggleCb(this,'p4-training')">
+      <div class="cb-box"><span class="cb-check">✓</span></div>
+      <div class="cb-content">
+        <div class="cb-title">Staff trained specifically on automation bias and the exercise of override authority</div>
+        <div class="cb-desc">Training must go beyond "how to use the system" to address automation bias — the documented cognitive tendency to defer to algorithmic outputs even when human judgment would differ. Staff must understand: what the system can and cannot reliably do; when override is appropriate; and that override is an expected and encouraged practice, not an exception requiring justification.</div>
+        <div class="cb-source">Source: Dreyling et al. (2023); Andersson et al. (2025) on rubber-stamp review culture</div>
+      </div>
+    </div>
+
+    <div class="cb-row" onclick="toggleCb(this,'p4-contestable')">
+      <div class="cb-box"><span class="cb-check">✓</span></div>
+      <div class="cb-content">
+        <div class="cb-title">Contestable design elements active: configurable decision thresholds, in-system argumentation pathways, and citizen appeal interface</div>
+        <div class="cb-desc">Contestable design embeds the right to challenge into the system itself — not as an external add-on. Configurable thresholds allow human operators to adjust sensitivity. In-system argumentation allows structured input of mitigating factors. Citizen appeal interfaces provide a direct, system-connected pathway for individuals to submit challenges without needing to navigate bureaucratic processes externally.</div>
+        <div class="cb-source">Source: Johnson et al. (2025), CHI — contestable design framework</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="items-card">
+    <div class="items-card-header">Governance Documentation Package</div>
+
+    <div class="cb-row" onclick="toggleCb(this,'p4-datasets')">
+      <div class="cb-box"><span class="cb-check">✓</span></div>
+      <div class="cb-content">
+        <div class="cb-title">Data Sets — detailed characteristics, source origins, and data nutrition labels</div>
+        <div class="cb-source">Source: Original checklist requirement</div>
+      </div>
+    </div>
+
+    <div class="cb-row" onclick="toggleCb(this,'p4-opt')">
+      <div class="cb-box"><span class="cb-check">✓</span></div>
+      <div class="cb-content">
+        <div class="cb-title">Optimization Rules — mathematical functions and goals (what the system maximises or minimises), stated in plain language</div>
+        <div class="cb-source">Source: Original checklist requirement + plain-language requirement from Pasquale</div>
+      </div>
+    </div>
+
+    <div class="cb-row" onclick="toggleCb(this,'p4-design')">
+      <div class="cb-box"><span class="cb-check">✓</span></div>
+      <div class="cb-content">
+        <div class="cb-title">Design Choices — documentation of rules, labels, and abstractions inserted by developers (all human judgments embedded in the system)</div>
+        <div class="cb-source">Source: Original checklist requirement</div>
+      </div>
+    </div>
+
+    <div class="cb-row" onclick="toggleCb(this,'p4-perf')">
+      <div class="cb-box"><span class="cb-check">✓</span></div>
+      <div class="cb-content">
+        <div class="cb-title">Performance Reports — fairness and accuracy testing across marginalised populations, disaggregated by demographic group</div>
+        <div class="cb-source">Source: Original checklist requirement + disaggregation requirement</div>
+      </div>
+    </div>
+
+    <div class="cb-row" onclick="toggleCb(this,'p4-fria-doc')">
+      <div class="cb-box"><span class="cb-check">✓</span></div>
+      <div class="cb-content">
+        <div class="cb-title">FRIA document — complete Fundamental Rights Impact Assessment</div>
+        <div class="cb-source">Source: EU AI Act; OECD (2026)</div>
+      </div>
+    </div>
+
+    <div class="cb-row" onclick="toggleCb(this,'p4-sub-doc')">
+      <div class="cb-box"><span class="cb-check">✓</span></div>
+      <div class="cb-content">
+        <div class="cb-title">Subcontracting Disclosure — full vendor chain with roles and data access documented</div>
+        <div class="cb-source">Source: Rowe &amp; Prior (2022)</div>
+      </div>
+    </div>
+
+  </div>
+
+</div><!-- /phase 3 -->
+
+
+<!-- ════════════════════════════════
+     PHASE 5 — POST-DEPLOYMENT
+════════════════════════════════ -->
+<div class="phase-panel" id="phase-4">
+
+  <div class="phase-intro" style="border-left-color:#15803D;">
+    <h2>Phase 5 &mdash; Post-Deployment Monitoring</h2>
+    <p>Deployment is not the end of accountability — it is the beginning of ongoing governance. AI systems degrade over time through data drift and concept drift: the world changes while the model remains static. Civil society and independent oversight must have structured access to verify that the system continues to perform safely and fairly.</p>
+    <span class="source-tag">Ayobami et al. (2023)</span>
+    <span class="source-tag">Nagita et al. (2022)</span>
+    <span class="source-tag">OECD (2026)</span>
+    <span class="source-tag">Andhov et al. (2025)</span>
+  </div>
+
+  <div class="items-card">
+    <div class="items-card-header">Ongoing Performance Monitoring</div>
+
+    <div class="cb-row" onclick="toggleCb(this,'p5-drift')">
+      <div class="cb-box"><span class="cb-check">✓</span></div>
+      <div class="cb-content">
+        <div class="cb-title">Continuous monitoring for data drift and concept drift, with defined intervention thresholds</div>
+        <div class="cb-desc">Data drift occurs when the statistical properties of live inputs diverge from training data. Concept drift occurs when the real-world relationship the model was trained to capture changes over time. Both forms of drift degrade accuracy and can introduce new bias patterns. Monitoring must include defined numerical thresholds that trigger automatic suspension or mandatory re-validation of the system.</div>
+        <div class="cb-source">Source: Nagita et al. (2022); Ayobami et al. (2023)</div>
+      </div>
+    </div>
+
+    <div class="cb-row" onclick="toggleCb(this,'p5-reaudit')">
+      <div class="cb-box"><span class="cb-check">✓</span></div>
+      <div class="cb-content">
+        <div class="cb-title">Periodic re-auditing schedule set — at minimum annually for high-risk systems, with disaggregated performance re-testing</div>
+        <div class="cb-desc">Annual re-testing is the minimum standard for high-risk systems. Re-audits must replicate the pre-deployment testing regime in full, including disaggregated fairness metrics. Results must be compared against the baseline established at deployment to identify performance degradation. Significant degradation must trigger a mandatory review before the system continues operating.</div>
+        <div class="cb-source">Source: Von Behr &amp; Abrahamsson (2022); Australia DTA (2025)</div>
+      </div>
+    </div>
+
+    <div class="cb-row" onclick="toggleCb(this,'p5-blockchain')">
+      <div class="cb-box"><span class="cb-check">✓</span></div>
+      <div class="cb-content">
+        <div class="cb-title">Tamper-proof audit trail implemented — all AI-influenced decisions logged with timestamp, input data used, output generated, and human review action taken</div>
+        <div class="cb-desc">Blockchain or equivalent immutable logging creates a tamper-evident audit trail that supports ex-post accountability, enables pattern analysis of bias, and provides the evidentiary basis for individual appeals. Estonia's blockchain implementation has demonstrated a 50% reduction in administrative processing time alongside improved accountability. Logs must be retained for the duration of the maximum appeal window.</div>
+        <div class="cb-source">Source: Iders-Bankovs et al. (2025); Obinna &amp; Kess-Momoh (2024) on blockchain governance</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="items-card">
+    <div class="items-card-header">Accountability &amp; Civil Society Access</div>
+
+    <div class="cb-row" onclick="toggleCb(this,'p5-incident')">
+      <div class="cb-box"><span class="cb-check">✓</span></div>
+      <div class="cb-content">
+        <div class="cb-title">Incident reporting mechanism active — affected individuals and staff can report suspected errors or bias without bureaucratic barrier</div>
+        <div class="cb-desc">The reporting mechanism must be simple enough that a citizen without legal representation can use it. Reports must be logged, investigated within a defined timeframe, and — where validated — trigger a review of whether the pattern reflects a systemic problem. Staff must be protected from retaliation for reporting system failures.</div>
+        <div class="cb-source">Source: Johnson et al. (2025); Toeslagenaffaire — whistle-blower suppression contributed to systemic harm</div>
+      </div>
+    </div>
+
+    <div class="cb-row" onclick="toggleCb(this,'p5-civil')">
+      <div class="cb-box"><span class="cb-check">✓</span></div>
+      <div class="cb-content">
+        <div class="cb-title">Civil society and independent oversight bodies have structured access to audit results and performance data</div>
+        <div class="cb-desc">Democratic accountability requires that oversight does not depend on government self-reporting. Civil society organisations, ombudspersons, parliamentary committees, and designated academic researchers must have structured, rights-based access to audit findings, performance data, and incident reports. Access may be subject to appropriate confidentiality protections for personal data, but not to commercial secrecy claims.</div>
+        <div class="cb-source">Source: Sinha (2025); Andhov et al. (2025); Mulligan &amp; Bamberger (2019)</div>
+      </div>
+    </div>
+
+    <div class="cb-row" onclick="toggleCb(this,'p5-antifraud')">
+      <div class="cb-box"><span class="cb-check">✓</span></div>
+      <div class="cb-content">
+        <div class="cb-title">AI anti-fraud monitoring tool considered or deployed to audit the procurement process itself</div>
+        <div class="cb-desc">AI can be used to police AI procurement: systems like Brazil's ALICE (suspended €1.5B in problematic bids), South Korea's BRIAS, and Hungary's Red Flags demonstrate that ML-based procurement monitoring can detect collusion, bid rigging, and corruption at scale. Procurement of AI systems is itself a high-risk area for capture and should be subject to algorithmic integrity monitoring.</div>
+        <div class="cb-source">Source: Caiza et al. (2024); Andhov et al. (2025); OECD (2026) on AI anti-corruption tools</div>
+      </div>
+    </div>
+
+    <div class="cb-row" onclick="toggleCb(this,'p5-renew')">
+      <div class="cb-box"><span class="cb-check">✓</span></div>
+      <div class="cb-content">
+        <div class="cb-title">Contract renewal trigger: Phase 1–3 assessment repeated in full before any contract renewal or system re-use in a new context</div>
+        <div class="cb-desc">A system procured for one context cannot be automatically extended or repurposed without repeating the full governance process. Contextual changes — new user populations, expanded geographic scope, new decision domains — may fundamentally change the system's rights implications. Each re-use is a new procurement from a governance perspective.</div>
+        <div class="cb-source">Source: Sanchez-Graells (2024) on scope creep; EU AI Act change-of-use provisions</div>
+      </div>
+    </div>
+
+  </div>
+
+</div><!-- /phase 4 -->
+
+
+<!-- ════════════════════════════════
+     SUMMARY TAB
+════════════════════════════════ -->
+<div class="phase-panel" id="phase-5">
+  <div class="summary-panel">
+    <div class="sum-title">&#9881; Procurement Assessment Summary</div>
+
+    <div class="sum-grid">
+      <div class="sum-stat">
+        <div class="sum-num" id="sum-q-answered">0/9</div>
+        <div class="sum-lbl">Screening questions answered</div>
+      </div>
+      <div class="sum-stat">
+        <div class="sum-num" id="sum-triggers">0</div>
+        <div class="sum-lbl">Governance triggers activated</div>
+      </div>
+      <div class="sum-stat">
+        <div class="sum-num" id="sum-checks">0/32</div>
+        <div class="sum-lbl">Checklist items confirmed</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;">
+      <div style="text-align:center;">
+        <div style="font-size:.72rem;color:var(--iceblue);margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em;">System Risk Level</div>
+        <div id="risk-badge" class="risk-none">— Answer screening questions —</div>
+        <div style="font-size:.67rem;color:var(--mdgray);margin-top:6px;">Based on system characteristics</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-size:.72rem;color:var(--iceblue);margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em;">Procurement Readiness</div>
+        <div id="readiness-badge" class="risk-none">— Complete checklist items —</div>
+        <div style="font-size:.67rem;color:var(--mdgray);margin-top:6px;">Based on governance safeguards in place</div>
+      </div>
+    </div>
+    <div id="necessity-stop-banner" style="display:none;background:#450A0A;border-radius:8px;padding:12px 16px;margin-bottom:16px;text-align:center;">
+      <span style="color:#F87171;font-weight:700;font-size:.88rem;">⛔ STOP — Necessity Not Established (Q9)</span>
+      <div style="color:#FCA5A5;font-size:.76rem;margin-top:4px;">Procurement cannot proceed until AI necessity is formally documented. See Phase 1, Question 9.</div>
+    </div>
+
+    <!-- Per-phase mini bars -->
+    <div style="margin-bottom:20px;">
+      <div style="font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--iceblue);margin-bottom:10px;">Completion by Phase</div>
+      <div class="phase-progress-grid">
+        <div class="phase-prog-item">
+          <div class="phase-prog-label">Phase 1<br>Pre-Acquisition</div>
+          <div class="phase-prog-bar-bg"><div class="phase-prog-bar-fill" id="pp0" style="width:0%"></div></div>
+          <div class="phase-prog-pct" id="pp0-pct">0%</div>
+        </div>
+        <div class="phase-prog-item">
+          <div class="phase-prog-label">Phase 2<br>Contracting</div>
+          <div class="phase-prog-bar-bg"><div class="phase-prog-bar-fill" id="pp1" style="width:0%"></div></div>
+          <div class="phase-prog-pct" id="pp1-pct">0%</div>
+        </div>
+        <div class="phase-prog-item">
+          <div class="phase-prog-label">Phase 3<br>Testing</div>
+          <div class="phase-prog-bar-bg"><div class="phase-prog-bar-fill" id="pp2" style="width:0%"></div></div>
+          <div class="phase-prog-pct" id="pp2-pct">0%</div>
+        </div>
+        <div class="phase-prog-item">
+          <div class="phase-prog-label">Phase 4<br>Deployment</div>
+          <div class="phase-prog-bar-bg"><div class="phase-prog-bar-fill" id="pp3" style="width:0%"></div></div>
+          <div class="phase-prog-pct" id="pp3-pct">0%</div>
+        </div>
+        <div class="phase-prog-item">
+          <div class="phase-prog-label">Phase 5<br>Monitoring</div>
+          <div class="phase-prog-bar-bg"><div class="phase-prog-bar-fill" id="pp4" style="width:0%"></div></div>
+          <div class="phase-prog-pct" id="pp4-pct">0%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active triggers -->
+    <div id="active-triggers-section" style="display:none;margin-bottom:16px;">
+      <div class="trigger-summary-list">
+        <h4>Active Governance Requirements</h4>
+        <div id="active-trigger-items"></div>
+      </div>
+    </div>
+    <p id="no-trigger-msg" style="font-size:.8rem;color:var(--iceblue);font-style:italic;margin-bottom:16px;">
+      Answer the screening questions in Phase 1 to see which governance requirements apply to this system.
+    </p>
+
+    <button class="reset-btn" onclick="resetAll()">&#8635; Reset entire checklist</button>
+  </div>
+</div>
+
+
+</main>
+<footer>AI Procurement Checklist &mdash; Five-Phase Governance Framework &nbsp;|&nbsp; Cetina Presuel, BSM &ndash; Universitat Pompeu Fabra &nbsp;|&nbsp; Sources: EU AI Act &middot; OECD (2026) &middot; Canada DAM &middot; Australia DTA &middot; Sanchez-Graells (2024) &middot; Ben Dor &amp; Coglianese (2021) &middot; Mulligan &amp; Bamberger (2019) and 20+ peer-reviewed sources</footer>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────────────────────
+const ynState = {};  // key → 'yes'|'no'
+const cbState = {};  // key → true|false
+
+// Per-phase item counts (yn questions + checkboxes)
+// Phase 0: 9 yn + 2 cb = 11
+// Phase 1: 0 yn + 6 cb = 6
+// Phase 2: 0 yn + 6 cb = 6
+// Phase 3: 0 yn + 8 cb = 8  (includes 6 doc items)  wait let me recount
+// Phase 4: 0 yn + 5 cb = 5
+// Let me count carefully:
+
+const PHASE_ITEMS = [
+  // Phase 0: 9 yn questions + 2 checkboxes = 11
+  { yn:9, cb:2, total:11 },
+  // Phase 1: 0 yn + 6 cb = 6
+  { yn:0, cb:6, total:6 },
+  // Phase 2: 0 yn + 6 cb = 6
+  { yn:0, cb:6, total:6 },
+  // Phase 3: 0 yn + 9 cb = 9 (2 transparency + 2 training + 6 docs)
+  { yn:0, cb:9, total:9 },
+  // Phase 4: 0 yn + 5 cb = 5
+  { yn:0, cb:5, total:5 },
+];
+// Total: 11+6+6+9+5 = 37 items
+
+const TRIGGER_TEXTS = {
+  '1-1': 'Q1 — Mandatory IUIA + Privacy Impact Assessment',
+  '1-2': 'Q2 — Senior Executive oversight + disclosure of AI use',
+  '1-3': 'Q3 — High Risk: Senior Executive Board + DTA notification + substantive override',
+  '1-4': 'Q4 — Mandatory ethical review + human rights impact assessment + community consultation',
+  '1-5': 'Q5 — Mandatory legal review for administrative law compliance + EU AI Act classification',
+  '1-6': 'Q6 — Mandatory public redress pathways + senior board approval',
+  '1-7': 'Q7 — Specialised control interfaces + scope-limiting contract clauses + mandatory change-of-use review',
+  '1-8': 'Q8 — Historical bias audit + documented debiasing methodology + ongoing fairness monitoring',
+  '1-9': 'Q9 — ⛔ Necessity not demonstrated: procurement must pause until AI is formally justified over non-automated alternatives',
+};
+
+// Determine which phase each cb key belongs to (for progress tracking)
+// Phase 0 cbs: p1-fria, p1-consult
+// Phase 1 cbs: p2-audit, p2-disclose, p2-nodisclose, p2-channel, p2-subcontract, p2-official, p2-ip, p2-indemnity (6)
+// Phase 2 cbs: p3-bias, p3-disagg, p3-historical, p3-xai, p3-explain-plain, p3-override, p3-contest, p3-audit3p (6... wait 8? let me recount)
+
+// Actually I need to count the actual items in each phase from the HTML
+// Phase 0: yn 1-1 through 1-9 (9), cb p1-fria, p1-consult (2) = 11
+// Phase 1: cb p2-audit, p2-disclose, p2-nodisclose, p2-channel, p2-subcontract, p2-official, p2-ip, p2-indemnity = 8 (not 6)
+// Phase 2: cb p3-bias, p3-disagg, p3-historical, p3-xai, p3-explain-plain, p3-override, p3-contest, p3-audit3p = 8
+// Phase 3: cb p4-notify, p4-public, p4-training, p4-contestable, p4-datasets, p4-opt, p4-design, p4-perf, p4-fria-doc, p4-sub-doc = 10
+// Phase 4: cb p5-drift, p5-reaudit, p5-blockchain, p5-incident, p5-civil, p5-antifraud, p5-renew = 7
+
+// Total = 11 + 8 + 8 + 10 + 7 = 44 items
+
+// Let me redefine per-phase
+const PHASE_CB_KEYS = [
+  ['p1-fria','p1-consult'],
+  ['p2-audit','p2-disclose','p2-nodisclose','p2-channel','p2-subcontract','p2-official','p2-ip','p2-indemnity'],
+  ['p3-bias','p3-disagg','p3-historical','p3-xai','p3-explain-plain','p3-override','p3-contest','p3-audit3p'],
+  ['p4-notify','p4-public','p4-training','p4-contestable','p4-datasets','p4-opt','p4-design','p4-perf','p4-fria-doc','p4-sub-doc'],
+  ['p5-drift','p5-reaudit','p5-blockchain','p5-incident','p5-civil','p5-antifraud','p5-renew'],
+];
+const PHASE_YN_COUNT = [9, 0, 0, 0, 0];
+const PHASE_TOTALS = PHASE_CB_KEYS.map((cbs, i) => cbs.length + PHASE_YN_COUNT[i]);
+const GRAND_TOTAL = PHASE_TOTALS.reduce((a,b) => a+b, 0);
+
+function getPhaseOfCb(key) {
+  for (let i=0; i<PHASE_CB_KEYS.length; i++) {
+    if (PHASE_CB_KEYS[i].includes(key)) return i;
+  }
+  return -1;
+}
+
+// ── YN ANSWER ────────────────────────────────────────────────────────────
+function ynAnswer(id, val, btn) {
+  const row = document.getElementById('yn-row-' + id);
+  row.querySelectorAll('.yn-btn').forEach(b => b.classList.remove('sel-yes','sel-no'));
+
+  if (id === '1-9') {
+    // Q9 is semantically inverted: "No — unclear" is the alarming answer.
+    // Swap button colours so "No" shows crimson and "Yes" shows teal.
+    btn.classList.add(val === 'no' ? 'sel-yes' : 'sel-no');
+    row.className = 'yn-row ' + (val === 'no' ? 'ans-yes' : 'ans-no');
+    const trigger = document.getElementById('trigger-1-9');
+    if (trigger) trigger.classList.toggle('show', val === 'no');
+    const yesAlert = document.getElementById('alert-1-9-yes');
+    if (yesAlert) yesAlert.classList.toggle('show', val === 'yes');
+  } else {
+    btn.classList.add(val === 'yes' ? 'sel-yes' : 'sel-no');
+    row.className = 'yn-row ' + (val === 'yes' ? 'ans-yes' : 'ans-no');
+    const trigger = document.getElementById('trigger-' + id);
+    if (trigger) trigger.classList.toggle('show', val === 'yes');
+  }
+
+  ynState[id] = val;
+  update();
+}
+
+// ── CHECKBOX ──────────────────────────────────────────────────────────────
+function toggleCb(row, key) {
+  row.classList.toggle('done');
+  cbState[key] = row.classList.contains('done');
+  update();
+}
+
+// ── TAB SWITCHING ─────────────────────────────────────────────────────────
+let currentTab = 0;
+function switchTab(n) {
+  document.querySelectorAll('.phase-panel').forEach((p,i) => p.classList.toggle('active', i===n));
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', i===n));
+  currentTab = n;
+}
+
+// ── UPDATE ────────────────────────────────────────────────────────────────
+function update() {
+  const ynAnswered = Object.keys(ynState).length;
+  const cbDone     = Object.values(cbState).filter(Boolean).length;
+  const totalDone  = ynAnswered + cbDone;
+
+  // Q9 is inverted: "no" (necessity unclear) is the risk signal, "yes" is safe.
+  // For all other questions: "yes" is the trigger.
+  const effectiveRiskCount = Object.keys(ynState).filter(k => {
+    if (k === '1-9') return ynState[k] === 'no';
+    return ynState[k] === 'yes';
+  }).length;
+
+  const q9Blocked = ynState['1-9'] === 'no';
+
+  // Overall progress
+  const pct = Math.round((totalDone / GRAND_TOTAL) * 100);
+  document.getElementById('overall-fill').style.width = pct + '%';
+  document.getElementById('overall-pct').textContent  = pct + '%';
+
+  // Summary stats — triggers now counted correctly
+  document.getElementById('sum-q-answered').textContent = ynAnswered + '/9';
+  document.getElementById('sum-triggers').textContent   = effectiveRiskCount;
+  document.getElementById('sum-checks').textContent     = cbDone + '/' + (GRAND_TOTAL - 9);
+
+  // ── RISK BADGE (system characteristics — what the AI does and who it affects)
+  let rClass='risk-none', rText='— Answer screening questions —';
+  if (ynAnswered > 0) {
+    if      (effectiveRiskCount === 0) { rText='Low Risk';      rClass='risk-low'; }
+    else if (effectiveRiskCount <= 2)  { rText='Moderate Risk'; rClass='risk-moderate'; }
+    else if (effectiveRiskCount <= 5)  { rText='High Risk';     rClass='risk-high'; }
+    else                               { rText='Critical Risk'; rClass='risk-critical'; }
+  }
+  const rb = document.getElementById('risk-badge');
+  rb.className = 'risk-badge ' + rClass;
+  rb.textContent = rText;
+
+  // ── READINESS BADGE (governance safeguards in place vs. risk level)
+  const safeguardTotal = GRAND_TOTAL - 9; // checkboxes only
+  const readinessPct = safeguardTotal > 0 ? Math.round((cbDone / safeguardTotal) * 100) : 0;
+  let rdClass='risk-none', rdText='— Complete checklist items —';
+  if (q9Blocked) {
+    rdClass='risk-critical'; rdText='⛔ Blocked — Necessity Unestablished';
+  } else if (ynAnswered > 0 || cbDone > 0) {
+    // Assess readiness relative to the risk level
+    if (rClass === 'risk-low') {
+      if      (readinessPct >= 80) { rdClass='risk-low';      rdText='✓ Ready (' + readinessPct + '% complete)'; }
+      else if (readinessPct >= 40) { rdClass='risk-moderate'; rdText='In Progress (' + readinessPct + '% complete)'; }
+      else                         { rdClass='risk-moderate'; rdText='Early Stage (' + readinessPct + '% complete)'; }
+    } else if (rClass === 'risk-moderate') {
+      if      (readinessPct >= 85) { rdClass='risk-low';      rdText='✓ Approaching Ready (' + readinessPct + '% complete)'; }
+      else if (readinessPct >= 50) { rdClass='risk-moderate'; rdText='In Progress (' + readinessPct + '% complete)'; }
+      else                         { rdClass='risk-high';     rdText='⚠ Governance Gaps (' + readinessPct + '% complete)'; }
+    } else if (rClass === 'risk-high') {
+      if      (readinessPct >= 90) { rdClass='risk-moderate'; rdText='✓ Substantially Complete (' + readinessPct + '%)'; }
+      else if (readinessPct >= 60) { rdClass='risk-high';     rdText='⚠ Significant Gaps (' + readinessPct + '% complete)'; }
+      else                         { rdClass='risk-critical'; rdText='⛔ Not Ready — High Risk + Low Coverage (' + readinessPct + '%)'; }
+    } else if (rClass === 'risk-critical') {
+      if      (readinessPct >= 90) { rdClass='risk-high';     rdText='⚠ Nearly Complete (' + readinessPct + '%) — Critical Risk'; }
+      else                         { rdClass='risk-critical'; rdText='⛔ Not Ready — Critical Risk (' + readinessPct + '% complete)'; }
+    } else {
+      rdText = readinessPct + '% of safeguards in place';
+    }
+  }
+  const rdb = document.getElementById('readiness-badge');
+  rdb.className = 'risk-badge ' + rdClass;
+  rdb.textContent = rdText;
+
+  // ── NECESSITY STOP BANNER
+  const stopBanner = document.getElementById('necessity-stop-banner');
+  if (stopBanner) stopBanner.style.display = q9Blocked ? 'block' : 'none';
+
+  // Per-phase progress
+  PHASE_CB_KEYS.forEach((keys, phaseIdx) => {
+    const ynDoneNow = phaseIdx === 0 ? ynAnswered : 0;
+    const cbDoneNow = keys.filter(k => cbState[k]).length;
+    const done = ynDoneNow + cbDoneNow;
+    const total = PHASE_TOTALS[phaseIdx];
+    const p = Math.round((done/total)*100);
+    document.getElementById('pp'+phaseIdx).style.width = p + '%';
+    document.getElementById('pp'+phaseIdx+'-pct').textContent = p + '%';
+    document.getElementById('tp'+phaseIdx).textContent = p + '%';
+  });
+
+  // Active triggers — use corrected logic for Q9
+  const active = Object.keys(ynState).filter(k => {
+    if (k === '1-9') return ynState[k] === 'no';
+    return ynState[k] === 'yes';
+  });
+  const triggerSection = document.getElementById('active-triggers-section');
+  const noMsg = document.getElementById('no-trigger-msg');
+  if (active.length > 0) {
+    triggerSection.style.display = 'block';
+    noMsg.style.display = 'none';
+    document.getElementById('active-trigger-items').innerHTML =
+      active.map(k => `<div class="trigger-item">${TRIGGER_TEXTS[k]||k}</div>`).join('');
+  } else {
+    triggerSection.style.display = 'none';
+    noMsg.style.display = 'block';
+    noMsg.textContent = ynAnswered > 0
+      ? 'No governance triggers activated — all screening answers indicate low-risk profile.'
+      : 'Answer the screening questions in Phase 1 to see which governance requirements apply to this system.';
+  }
+}
+
+// ── RESET ─────────────────────────────────────────────────────────────────
+function resetAll() {
+  // Clear state
+  Object.keys(ynState).forEach(k => delete ynState[k]);
+  Object.keys(cbState).forEach(k => delete cbState[k]);
+
+  // Reset yn rows
+  document.querySelectorAll('.yn-row').forEach(row => {
+    row.className = 'yn-row';
+    row.querySelectorAll('.yn-btn').forEach(b => b.classList.remove('sel-yes','sel-no'));
+  });
+  document.querySelectorAll('.trigger-box').forEach(t => t.classList.remove('show'));
+
+  // Reset checkboxes
+  document.querySelectorAll('.cb-row').forEach(r => r.classList.remove('done'));
+
+  update();
+}
+</script>
+</body>
+</html>
